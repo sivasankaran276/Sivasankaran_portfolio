@@ -1,0 +1,351 @@
+import { useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, CheckCircle2, Copy, ExternalLink, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { SITE_META } from '../data/portfolio';
+
+interface FormState {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}
+
+interface FormErrors {
+  name?: string;
+  email?: string;
+  message?: string;
+}
+
+const INITIAL_FORM: FormState = {
+  name: '',
+  email: '',
+  subject: '',
+  message: '',
+};
+
+export function ContactSection() {
+  const [form, setForm] = useState<FormState>(INITIAL_FORM);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [copiedKey, setCopiedKey] = useState<'email' | 'phone' | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = (msg: string) => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToastMessage(msg);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+    }, 4000);
+  };
+
+  const handleCopy = async (value: string, key: 'email' | 'phone', label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      showToast(`${label} copied to clipboard (${value})`);
+      window.setTimeout(() => {
+        setCopiedKey((current) => (current === key ? null : current));
+      }, 2000);
+    } catch {
+      showToast(`Copy manually: ${value}`);
+    }
+  };
+
+  const validate = (): FormErrors => {
+    const nextErrors: FormErrors = {};
+    if (!form.name.trim() || form.name.trim().length < 2) {
+      nextErrors.name = 'Please enter your name (at least 2 characters).';
+    }
+    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      nextErrors.email = 'Please enter a valid email address.';
+    }
+    if (!form.message.trim() || form.message.trim().length < 10) {
+      nextErrors.message = 'Please include a brief message (at least 10 characters).';
+    }
+    return nextErrors;
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const validationErrors = validate();
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    setErrors({});
+    const senderName = form.name.trim();
+    setForm(INITIAL_FORM);
+    showToast(
+      `Thanks ${senderName} — your message has been noted. You can also reach me directly via email.`
+    );
+  };
+
+  return (
+    <section id="contact" className="bg-[#F7F7F7] py-20 pb-28 sm:py-24 sm:pb-32 lg:py-28 lg:pb-36">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        {/* Section Hairline Header */}
+        <div className="section-divider mb-14">
+          <h2 className="shrink-0 font-mono text-[11px] font-semibold tracking-[0.24em] text-[#6B7280] uppercase">
+            Get in Touch
+          </h2>
+        </div>
+
+        {/* Unified Two-Column Editorial Card */}
+        <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            {/* Left Column: Direct Details with One-Click Copy */}
+            <div className="flex flex-col justify-between border-b border-[#E5E7EB] bg-[#FAFAFA] p-6 sm:p-8 lg:col-span-5 lg:border-r lg:border-b-0 lg:p-10">
+              <div>
+                <h3 className="text-2xl font-extrabold tracking-[-0.03em] text-[#111111]">
+                  Let&apos;s build something meaningful.
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">
+                  Open to embedded systems, instrumentation, RF, digital twin, and ROS 2 robotics
+                  internships, research collaborations, and engineering roles.
+                </p>
+
+                <div className="mt-8 space-y-3">
+                  {/* Email + Copy */}
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-white p-3.5 transition-colors hover:border-[#D1D5DB]">
+                    <a
+                      href={`mailto:${SITE_META.email}`}
+                      className="flex min-w-0 flex-1 items-center gap-3"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F7F7F7] text-[#C26D3A]">
+                        <Mail className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-mono text-[10px] tracking-wider text-[#9CA3AF] uppercase">
+                          Email
+                        </p>
+                        <p className="truncate text-sm font-semibold text-[#111111]">
+                          {SITE_META.email}
+                        </p>
+                      </div>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(SITE_META.email, 'email', 'Email')}
+                      aria-label="Copy email address"
+                      title="Copy email"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] text-[#4B5563] transition-colors hover:border-[#111111] hover:bg-white hover:text-[#111111]"
+                    >
+                      {copiedKey === 'email' ? (
+                        <Check className="h-3.5 w-3.5 text-[#0F766E]" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Phone + Copy */}
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-white p-3.5 transition-colors hover:border-[#D1D5DB]">
+                    <a
+                      href={`tel:${SITE_META.phone.replace(/\s+/g, '')}`}
+                      className="flex min-w-0 flex-1 items-center gap-3"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F7F7F7] text-[#0F766E]">
+                        <Phone className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-mono text-[10px] tracking-wider text-[#9CA3AF] uppercase">
+                          Phone
+                        </p>
+                        <p className="truncate text-sm font-semibold text-[#111111]">
+                          {SITE_META.phone}
+                        </p>
+                      </div>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(SITE_META.phone, 'phone', 'Phone number')}
+                      aria-label="Copy phone number"
+                      title="Copy phone number"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] text-[#4B5563] transition-colors hover:border-[#111111] hover:bg-white hover:text-[#111111]"
+                    >
+                      {copiedKey === 'phone' ? (
+                        <Check className="h-3.5 w-3.5 text-[#0F766E]" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Location */}
+                  <div className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-white p-3.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F7F7F7] text-[#4B5563]">
+                      <MapPin className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="font-mono text-[10px] tracking-wider text-[#9CA3AF] uppercase">
+                        Location
+                      </p>
+                      <p className="text-sm font-semibold text-[#111111]">{SITE_META.location}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* LinkedIn Link */}
+              <div className="mt-6 border-t border-[#E5E7EB] pt-5">
+                <a
+                  href={SITE_META.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between text-xs font-semibold text-[#111111] transition-colors hover:text-[#0F766E]"
+                >
+                  <span className="font-mono">linkedin.com/in/sivasankaran-g-</span>
+                  <ExternalLink className="h-3.5 w-3.5 text-[#6B7280] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0F766E]" />
+                </a>
+              </div>
+            </div>
+
+            {/* Right Column: Minimalist Validated Form */}
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="p-6 sm:p-8 lg:col-span-7 lg:p-10"
+            >
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="contact-name"
+                    className="block font-mono text-[11px] font-medium tracking-wider text-[#4B5563] uppercase"
+                  >
+                    Name *
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    value={form.name}
+                    onChange={(e) => {
+                      setForm((prev) => ({ ...prev, name: e.target.value }));
+                      if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                    }}
+                    placeholder="Your name"
+                    aria-invalid={Boolean(errors.name)}
+                    className={`mt-1.5 w-full rounded-lg border bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#111111] transition-all placeholder:text-[#9CA3AF] focus:bg-white focus:ring-2 focus:outline-none ${
+                      errors.name
+                        ? 'border-red-500 focus:border-red-600 focus:ring-red-500/15'
+                        : 'border-[#E5E7EB] focus:border-[#111111] focus:ring-[#111111]/10'
+                    }`}
+                  />
+                  {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-email"
+                    className="block font-mono text-[11px] font-medium tracking-wider text-[#4B5563] uppercase"
+                  >
+                    Email *
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => {
+                      setForm((prev) => ({ ...prev, email: e.target.value }));
+                      if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                    }}
+                    placeholder="you@example.com"
+                    aria-invalid={Boolean(errors.email)}
+                    className={`mt-1.5 w-full rounded-lg border bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#111111] transition-all placeholder:text-[#9CA3AF] focus:bg-white focus:ring-2 focus:outline-none ${
+                      errors.email
+                        ? 'border-red-500 focus:border-red-600 focus:ring-red-500/15'
+                        : 'border-[#E5E7EB] focus:border-[#111111] focus:ring-[#111111]/10'
+                    }`}
+                  />
+                  {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
+                </div>
+              </div>
+
+              <div className="mt-5">
+                <label
+                  htmlFor="contact-subject"
+                  className="block font-mono text-[11px] font-medium tracking-wider text-[#4B5563] uppercase"
+                >
+                  Subject
+                </label>
+                <input
+                  id="contact-subject"
+                  type="text"
+                  value={form.subject}
+                  onChange={(e) => setForm((prev) => ({ ...prev, subject: e.target.value }))}
+                  placeholder="Internship inquiry, project collaboration, etc."
+                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#111111] transition-all placeholder:text-[#9CA3AF] focus:border-[#111111] focus:bg-white focus:ring-2 focus:ring-[#111111]/10 focus:outline-none"
+                />
+              </div>
+
+              <div className="mt-5">
+                <label
+                  htmlFor="contact-message"
+                  className="block font-mono text-[11px] font-medium tracking-wider text-[#4B5563] uppercase"
+                >
+                  Message *
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={4}
+                  value={form.message}
+                  onChange={(e) => {
+                    setForm((prev) => ({ ...prev, message: e.target.value }));
+                    if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
+                  }}
+                  placeholder="Tell me about the opportunity or engineering challenge..."
+                  aria-invalid={Boolean(errors.message)}
+                  className={`mt-1.5 w-full resize-none rounded-lg border bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#111111] transition-all placeholder:text-[#9CA3AF] focus:bg-white focus:ring-2 focus:outline-none ${
+                    errors.message
+                      ? 'border-red-500 focus:border-red-600 focus:ring-red-500/15'
+                      : 'border-[#E5E7EB] focus:border-[#111111] focus:ring-[#111111]/10'
+                  }`}
+                />
+                {errors.message && <p className="mt-1 text-xs text-red-600">{errors.message}</p>}
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                <p className="text-xs text-[#6B7280]">
+                  Prefer email?{' '}
+                  <a
+                    href={`mailto:${SITE_META.email}`}
+                    className="font-semibold text-[#111111] underline underline-offset-2 hover:text-[#0F766E]"
+                  >
+                    Open mail client
+                  </a>
+                </p>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#111111] px-6 py-2.5 font-mono text-xs font-medium tracking-[0.12em] text-white uppercase shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0F766E]"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  <span>Send Message</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+            role="status"
+            aria-live="polite"
+            className="fixed right-5 bottom-5 z-50 flex max-w-md items-start gap-3 rounded-xl border border-neutral-800 bg-[#111111] px-4 py-3.5 text-sm text-white shadow-2xl"
+          >
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" />
+            <p className="leading-snug text-neutral-100">{toastMessage}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}
