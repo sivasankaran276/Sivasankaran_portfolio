@@ -78,7 +78,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white text-[#222222]">
-      <Navbar onOpenCommandPalette={() => setCommandPaletteOpen(true)} />
+      <Navbar />
 
       <main>
         <HeroSplit />
