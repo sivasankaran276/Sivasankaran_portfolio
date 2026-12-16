@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
-import { FileText, Mail, Menu, X } from 'lucide-react';
+import { FileText, Mail, Menu, Search, X } from 'lucide-react';
 import { NAV_LINKS, SITE_META } from '../data/portfolio';
 
 function LinkedInIcon({ className }: { className?: string }) {
@@ -65,9 +65,20 @@ function MonogramLogo() {
   );
 }
 
-export function Navbar() {
+interface NavbarProps {
+  onOpenCommandPalette: () => void;
+}
+
+export function Navbar({ onOpenCommandPalette }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
+  const [isMac, setIsMac] = useState(false);
+
+  useEffect(() => {
+    if (typeof navigator !== 'undefined') {
+      setIsMac(/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent));
+    }
+  }, []);
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -137,8 +148,8 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right Social Icons + Resume Button */}
-        <div className="hidden items-center gap-4 md:flex">
+        {/* Right Social Icons + Command Palette + Resume Button */}
+        <div className="hidden items-center gap-3 md:flex">
           <div className="flex items-center gap-3 pr-1">
             <a
               href={SITE_META.linkedin}
@@ -167,6 +178,17 @@ export function Navbar() {
             </a>
           </div>
 
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            aria-label="Open command palette"
+            title="Quick search & actions (Ctrl+K / Cmd+K)"
+            className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-900/80 px-2.5 py-1.5 font-mono text-[11px] font-medium text-neutral-300 transition-all duration-200 hover:border-neutral-600 hover:bg-neutral-800 hover:text-white"
+          >
+            <Search className="h-3 w-3 text-neutral-400" />
+            <span>{isMac ? '⌘K' : 'Ctrl K'}</span>
+          </button>
+
           <a
             href={SITE_META.resumeUrl}
             target="_blank"
@@ -178,16 +200,28 @@ export function Navbar() {
           </a>
         </div>
 
-        {/* Mobile Hamburger */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-label="Toggle navigation menu"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-neutral-300 transition-colors hover:text-white md:hidden"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Mobile Actions: Quick Search + Hamburger */}
+        <div className="flex items-center gap-1.5 md:hidden">
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            aria-label="Open command palette"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-900/80 px-2.5 font-mono text-[11px] text-neutral-300 transition-colors hover:border-neutral-600 hover:text-white"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span>{isMac ? '⌘K' : 'Ctrl K'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label="Toggle navigation menu"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-neutral-300 transition-colors hover:text-white"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Razor-thin 2px Scroll Progress Bar */}

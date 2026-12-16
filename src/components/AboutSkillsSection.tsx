@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { BookOpen, GraduationCap, Heart, Sparkles } from 'lucide-react';
-import { ABOUT_CONTENT, SKILL_DONUT, SKILL_GROUPS } from '../data/portfolio';
+import { ABOUT_CONTENT, AVAILABILITY_STATUS, SKILL_DONUT, SKILL_GROUPS } from '../data/portfolio';
 
 type FocusSide = 'all' | 'hardware' | 'software';
 
@@ -311,6 +311,19 @@ export function AboutSkillsSection() {
                       </span>
                     ))}
                   </div>
+                </div>
+              </div>
+
+              {/* Subtle Availability Status Pill near Education */}
+              <div className="flex items-center">
+                <div className="inline-flex items-center gap-2.5 rounded-full border border-[#E5E7EB] bg-[#FAFAFA] px-3.5 py-1.5">
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                  </span>
+                  <span className="font-mono text-[11px] font-medium text-[#4B5563]">
+                    {AVAILABILITY_STATUS}
+                  </span>
                 </div>
               </div>
 

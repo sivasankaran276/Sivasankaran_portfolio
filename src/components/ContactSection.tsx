@@ -1,7 +1,22 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, CheckCircle2, Copy, ExternalLink, Mail, MapPin, Phone, Send } from 'lucide-react';
-import { SITE_META } from '../data/portfolio';
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  Loader2,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
+} from 'lucide-react';
+import { AVAILABILITY_STATUS, SITE_META } from '../data/portfolio';
+
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_ACCESS_KEY = '05ec58f8-6413-49ec-ba52-838aa1825403';
+const WEB3FORMS_SUBJECT = 'New Portfolio Inquiry from Sivasankaran Portfolio';
 
 interface FormState {
   name: string;
@@ -23,21 +38,36 @@ const INITIAL_FORM: FormState = {
   message: '',
 };
 
+interface ToastState {
+  message: string;
+  tone: 'success' | 'error';
+}
+
 export function ContactSection() {
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
+  const [botcheck, setBotcheck] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [copiedKey, setCopiedKey] = useState<'email' | 'phone' | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
-  const showToast = (msg: string) => {
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const showToast = (message: string, tone: 'success' | 'error' = 'success') => {
     if (toastTimerRef.current) {
       window.clearTimeout(toastTimerRef.current);
     }
-    setToastMessage(msg);
+    setToast({ message, tone });
     toastTimerRef.current = window.setTimeout(() => {
-      setToastMessage(null);
-    }, 4000);
+      setToast(null);
+    }, 4500);
   };
 
   const handleCopy = async (value: string, key: 'email' | 'phone', label: string) => {
@@ -67,8 +97,10 @@ export function ContactSection() {
     return nextErrors;
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -76,11 +108,57 @@ export function ContactSection() {
     }
 
     setErrors({});
+    setIsSubmitting(true);
+
     const senderName = form.name.trim();
-    setForm(INITIAL_FORM);
-    showToast(
-      `Thanks ${senderName} — your message has been noted. You can also reach me directly via email.`
-    );
+    const senderEmail = form.email.trim();
+    const optionalSubject = form.subject.trim();
+    const bodyMessage = optionalSubject
+      ? `Topic: ${optionalSubject}\n\n${form.message.trim()}`
+      : form.message.trim();
+
+    try {
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: WEB3FORMS_SUBJECT,
+          from_name: senderName,
+          name: senderName,
+          email: senderEmail,
+          message: bodyMessage,
+          botcheck,
+        }),
+      });
+
+      const data = (await response.json()) as { success?: boolean; message?: string };
+
+      if (response.ok && data.success) {
+        setForm(INITIAL_FORM);
+        setBotcheck(false);
+        showToast(
+          `Message delivered — thanks ${senderName}, I'll get back to you soon.`,
+          'success'
+        );
+      } else {
+        showToast(
+          data.message ||
+            `Could not send your message right now. Please email ${SITE_META.email} directly.`,
+          'error'
+        );
+      }
+    } catch {
+      showToast(
+        `Network error while sending. Please try again or email ${SITE_META.email} directly.`,
+        'error'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -99,6 +177,17 @@ export function ContactSection() {
             {/* Left Column: Direct Details with One-Click Copy */}
             <div className="flex flex-col justify-between border-b border-[#E5E7EB] bg-[#FAFAFA] p-6 sm:p-8 lg:col-span-5 lg:border-r lg:border-b-0 lg:p-10">
               <div>
+                {/* Quiet Availability Status Pill */}
+                <div className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3 py-1.5 shadow-2xs">
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                  </span>
+                  <span className="font-mono text-[10.5px] leading-snug font-medium text-[#374151]">
+                    {AVAILABILITY_STATUS}
+                  </span>
+                </div>
+
                 <h3 className="text-2xl font-extrabold tracking-[-0.03em] text-[#111111]">
                   Let&apos;s build something meaningful.
                 </h3>
@@ -209,6 +298,19 @@ export function ContactSection() {
               noValidate
               className="p-6 sm:p-8 lg:col-span-7 lg:p-10"
             >
+              {/* Hidden Web3Forms Spam Honeypot */}
+              <input
+                type="checkbox"
+                name="botcheck"
+                checked={botcheck}
+                onChange={(e) => setBotcheck(e.target.checked)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+                style={{ display: 'none' }}
+              />
+
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <label
@@ -318,10 +420,20 @@ export function ContactSection() {
                 </p>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#111111] px-6 py-2.5 font-mono text-xs font-medium tracking-[0.12em] text-white uppercase shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0F766E]"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#111111] px-6 py-2.5 font-mono text-xs font-medium tracking-[0.12em] text-white uppercase shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0F766E] disabled:pointer-events-none disabled:opacity-60"
                 >
-                  <Send className="h-3.5 w-3.5" />
-                  <span>Send Message</span>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-3.5 w-3.5" />
+                      <span>Send Message</span>
+                    </>
+                  )}
                 </button>
               </div>
             </form>
@@ -331,7 +443,7 @@ export function ContactSection() {
 
       {/* Toast Notification */}
       <AnimatePresence>
-        {toastMessage && (
+        {toast && (
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -339,10 +451,18 @@ export function ContactSection() {
             transition={{ duration: 0.2 }}
             role="status"
             aria-live="polite"
-            className="fixed right-5 bottom-5 z-50 flex max-w-md items-start gap-3 rounded-xl border border-neutral-800 bg-[#111111] px-4 py-3.5 text-sm text-white shadow-2xl"
+            className={`fixed right-5 bottom-5 z-50 flex max-w-md items-start gap-3 rounded-xl border px-4 py-3.5 text-sm text-white shadow-2xl ${
+              toast.tone === 'error'
+                ? 'border-red-900/70 bg-[#1B1111]'
+                : 'border-neutral-800 bg-[#111111]'
+            }`}
           >
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" />
-            <p className="leading-snug text-neutral-100">{toastMessage}</p>
+            {toast.tone === 'error' ? (
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+            ) : (
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" />
+            )}
+            <p className="leading-snug text-neutral-100">{toast.message}</p>
           </motion.div>
         )}
       </AnimatePresence>

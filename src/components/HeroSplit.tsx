@@ -144,14 +144,20 @@ export function HeroSplit() {
             >
               {/* Base Layer: Hardware Portrait */}
               <div className="pointer-events-none absolute inset-0 bg-white">
-                <img
-                  src={HERO_CONTENT.hardwareImage}
-                  alt="Sivasankaran G — Hardware and PCB engineering portrait"
-                  loading="eager"
-                  decoding="async"
-                  draggable={false}
-                  className="h-full w-full object-contain object-bottom mix-blend-multiply brightness-[1.02] contrast-[1.02]"
-                />
+                <picture className="block h-full w-full">
+                  <source srcSet={HERO_CONTENT.hardwareImageWebp} type="image/webp" />
+                  <img
+                    src={HERO_CONTENT.hardwareImage}
+                    alt="Sivasankaran G — Hardware and PCB engineering portrait"
+                    width={1200}
+                    height={1200}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="sync"
+                    draggable={false}
+                    className="h-full w-full object-contain object-bottom mix-blend-multiply brightness-[1.02] contrast-[1.02]"
+                  />
+                </picture>
               </div>
 
               {/* Top Layer: Software Portrait clipped dynamically */}
@@ -159,14 +165,20 @@ export function HeroSplit() {
                 style={{ clipPath: softwareClipPath }}
                 className="pointer-events-none absolute inset-0 bg-white will-change-[clip-path]"
               >
-                <img
-                  src={HERO_CONTENT.softwareImage}
-                  alt="Sivasankaran G — Software and robotics engineering portrait"
-                  loading="eager"
-                  decoding="async"
-                  draggable={false}
-                  className="h-full w-full object-contain object-bottom mix-blend-multiply brightness-[1.02] contrast-[1.02]"
-                />
+                <picture className="block h-full w-full">
+                  <source srcSet={HERO_CONTENT.softwareImageWebp} type="image/webp" />
+                  <img
+                    src={HERO_CONTENT.softwareImage}
+                    alt="Sivasankaran G — Software and robotics engineering portrait"
+                    width={1200}
+                    height={1200}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="sync"
+                    draggable={false}
+                    className="h-full w-full object-contain object-bottom mix-blend-multiply brightness-[1.02] contrast-[1.02]"
+                  />
+                </picture>
               </motion.div>
             </motion.div>
           </div>

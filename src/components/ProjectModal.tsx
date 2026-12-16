@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Cpu, Layers, Terminal, X } from 'lucide-react';
+import { CheckCircle2, Cpu, FileSpreadsheet, Layers, Terminal, X } from 'lucide-react';
 import type { ProjectItem } from '../data/portfolio';
+import { IntelliPumpSimulator } from './IntelliPumpSimulator';
 
 interface ProjectModalProps {
   project: ProjectItem | null;
@@ -43,10 +44,10 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             exit={{ opacity: 0, y: 14, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 320, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-2xl"
+            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-2xl"
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] bg-[#FAFAFA] px-6 py-5">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E5E7EB] bg-[#FAFAFA] px-5 py-4 sm:px-6 sm:py-5">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs font-medium text-[#C26D3A]">
@@ -73,96 +74,144 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               </button>
             </div>
 
-            {/* Body */}
-            <div className="space-y-6 overflow-y-auto px-6 py-6">
-              <div>
-                <h4 className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#6B7280] uppercase">
-                  Overview
-                </h4>
-                <p className="mt-2 text-[15px] leading-relaxed text-[#111111]">
-                  {project.caseStudy.overview}
-                </p>
-              </div>
+            {/* Scrollable Modal Content */}
+            <div className="overflow-y-auto">
+              {/* Interactive Digital Twin Simulator for IntelliPump Twin */}
+              {project.id === 'intellipump-twin' && <IntelliPumpSimulator />}
 
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F7F7] p-4 sm:p-5">
-                <h4 className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#6B7280] uppercase">
-                  Engineering Problem
-                </h4>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
-                  {project.caseStudy.challenge}
-                </p>
-              </div>
-
-              <div>
-                <h4 className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#6B7280] uppercase">
-                  <Layers className="h-3.5 w-3.5 text-[#0F766E]" />
-                  <span>System Architecture</span>
-                </h4>
-                <ul className="mt-3 space-y-2.5">
-                  {project.caseStudy.architecture.map((point) => (
-                    <li
-                      key={point}
-                      className="flex items-start gap-2.5 text-sm leading-relaxed text-[#4B5563]"
-                    >
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C26D3A]" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Split Hardware & Software Stacks */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-xl border border-[#E5E7EB] p-4">
-                  <h4 className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-[#C26D3A] uppercase">
-                    <Cpu className="h-3.5 w-3.5" />
-                    <span>Hardware Stack</span>
+              {/* Structured 4-Section Editorial Case Study */}
+              <div className="space-y-7 px-5 py-6 sm:px-6">
+                {/* 1. Overview & Problem */}
+                <section aria-labelledby="section-overview-problem">
+                  <h4
+                    id="section-overview-problem"
+                    className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#6B7280] uppercase"
+                  >
+                    01 · Overview &amp; Problem
                   </h4>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {project.caseStudy.hardwareStack.map((item) => (
-                      <span
-                        key={item}
-                        className="rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 py-1 font-mono text-[11px] text-[#111111]"
-                      >
-                        {item}
-                      </span>
-                    ))}
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-[#111111]">
+                    {project.caseStudy.overview}
+                  </p>
+                  <div className="mt-3.5 rounded-xl border border-[#E5E7EB] bg-[#F7F7F7] px-4 py-3.5">
+                    <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#C26D3A] uppercase">
+                      Problem Statement
+                    </span>
+                    <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
+                      {project.caseStudy.challenge}
+                    </p>
                   </div>
-                </div>
+                </section>
 
-                <div className="rounded-xl border border-[#E5E7EB] p-4">
-                  <h4 className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-[#0F766E] uppercase">
-                    <Terminal className="h-3.5 w-3.5" />
-                    <span>Software Stack</span>
+                {/* 2. System Architecture */}
+                <section aria-labelledby="section-architecture" className="border-t border-[#F0F1F3] pt-6">
+                  <h4
+                    id="section-architecture"
+                    className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#6B7280] uppercase"
+                  >
+                    <Layers className="h-3.5 w-3.5 text-[#0F766E]" />
+                    <span>02 · System Architecture</span>
                   </h4>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {project.caseStudy.softwareStack.map((item) => (
-                      <span
-                        key={item}
-                        className="rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 py-1 font-mono text-[11px] text-[#111111]"
+                  <ul className="mt-3 space-y-2.5">
+                    {project.caseStudy.architecture.map((point) => (
+                      <li
+                        key={point}
+                        className="flex items-start gap-2.5 text-sm leading-relaxed text-[#4B5563]"
                       >
-                        {item}
-                      </span>
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C26D3A]" />
+                        <span>{point}</span>
+                      </li>
                     ))}
-                  </div>
-                </div>
-              </div>
+                  </ul>
+                </section>
 
-              <div>
-                <h4 className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#6B7280] uppercase">
-                  Key Outcomes
-                </h4>
-                <ul className="mt-3 space-y-2">
-                  {project.caseStudy.outcomes.map((outcome) => (
-                    <li
-                      key={outcome}
-                      className="flex items-start gap-2.5 text-sm leading-relaxed text-[#4B5563]"
-                    >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" />
-                      <span>{outcome}</span>
-                    </li>
-                  ))}
-                </ul>
+                {/* 3. Key Technical Specs (Compact 2-Column Table + Stack Summary) */}
+                <section aria-labelledby="section-specs" className="border-t border-[#F0F1F3] pt-6">
+                  <h4
+                    id="section-specs"
+                    className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#6B7280] uppercase"
+                  >
+                    <FileSpreadsheet className="h-3.5 w-3.5 text-[#C26D3A]" />
+                    <span>03 · Key Technical Specs</span>
+                  </h4>
+
+                  <div className="mt-3 overflow-hidden rounded-xl border border-[#E5E7EB]">
+                    <table className="w-full border-collapse text-left text-sm">
+                      <tbody className="divide-y divide-[#E5E7EB]">
+                        {project.caseStudy.specs.map((spec) => (
+                          <tr key={spec.label} className="bg-white even:bg-[#FAFAFA]">
+                            <th
+                              scope="row"
+                              className="w-[38%] px-4 py-2.5 font-mono text-[11px] font-semibold tracking-wide text-[#6B7280] uppercase sm:w-[34%]"
+                            >
+                              {spec.label}
+                            </th>
+                            <td className="px-4 py-2.5 text-[13px] font-medium text-[#111111]">
+                              {spec.value}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Hardware & Software Tag Strip */}
+                  <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-3.5 py-3">
+                      <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#C26D3A] uppercase">
+                        <Cpu className="h-3 w-3" />
+                        <span>Hardware</span>
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {project.caseStudy.hardwareStack.map((item) => (
+                          <span
+                            key={item}
+                            className="rounded-md border border-[#E5E7EB] bg-white px-2 py-0.5 font-mono text-[11px] text-[#111111]"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-3.5 py-3">
+                      <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#0F766E] uppercase">
+                        <Terminal className="h-3 w-3" />
+                        <span>Software</span>
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {project.caseStudy.softwareStack.map((item) => (
+                          <span
+                            key={item}
+                            className="rounded-md border border-[#E5E7EB] bg-white px-2 py-0.5 font-mono text-[11px] text-[#111111]"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* 4. Outcome */}
+                <section aria-labelledby="section-outcome" className="border-t border-[#F0F1F3] pt-6">
+                  <h4
+                    id="section-outcome"
+                    className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#6B7280] uppercase"
+                  >
+                    04 · Outcome
+                  </h4>
+                  <ul className="mt-3 space-y-2">
+                    {project.caseStudy.outcomes.map((outcome) => (
+                      <li
+                        key={outcome}
+                        className="flex items-start gap-2.5 text-sm leading-relaxed text-[#4B5563]"
+                      >
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" />
+                        <span>{outcome}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               </div>
             </div>
           </motion.div>

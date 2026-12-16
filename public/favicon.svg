@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#111111" />
+  <rect x="2" y="2" width="60" height="60" rx="12" stroke="#262626" stroke-width="1.5" />
+  <!-- Geometric S -->
+  <path
+    d="M27.8 23.4C26.7 21 24.3 19.6 21.1 19.6C17.2 19.6 14.5 21.8 14.5 24.8C14.5 27.6 16.8 29.2 21.1 30.1L23.6 30.7C27.3 31.6 29.2 33.5 29.2 36.7C29.2 40.5 26 43.4 21.1 43.4C17 43.4 14.2 41.5 13 38.7"
+    stroke="#FFFFFF"
+    stroke-width="3.8"
+    stroke-linecap="round"
+  />
+  <!-- Geometric G -->
+  <path
+    d="M49.5 25.2C48 21.7 44.6 19.6 40.7 19.6C35.1 19.6 31.2 24.3 31.2 31.5C31.2 38.7 35.1 43.4 40.9 43.4C46.2 43.4 50 39.8 50 34.5V32.2H41.1"
+    stroke="#FFFFFF"
+    stroke-width="3.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Signature Copper Dot -->
+  <circle cx="53.5" cy="43.2" r="3.4" fill="#C26D3A" />
+</svg>

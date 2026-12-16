@@ -3,6 +3,11 @@ export interface NavLink {
   href: string;
 }
 
+export interface ProjectSpec {
+  label: string;
+  value: string;
+}
+
 export interface ProjectItem {
   id: string;
   title: string;
@@ -17,10 +22,19 @@ export interface ProjectItem {
     overview: string;
     challenge: string;
     architecture: string[];
+    specs: ProjectSpec[];
     hardwareStack: string[];
     softwareStack: string[];
     outcomes: string[];
   };
+}
+
+export interface InstitutionalProofItem {
+  id: string;
+  label: string;
+  targetId: string;
+  section: 'experience' | 'certificates';
+  fullName: string;
 }
 
 export interface SkillGroup {
@@ -85,7 +99,9 @@ export const NAV_LINKS: NavLink[] = [
 
 export const HERO_CONTENT = {
   hardwareImage: '/images/hero-hardware.png',
+  hardwareImageWebp: '/images/hero-hardware.webp',
   softwareImage: '/images/hero-software.png',
+  softwareImageWebp: '/images/hero-software.webp',
   hardware: {
     heading: 'hardware',
     subtitle:
@@ -97,6 +113,61 @@ export const HERO_CONTENT = {
       'Engineer building digital twins, ROS 2 robotics simulations, LabVIEW instrumentation, and Python analytics.',
   },
 };
+
+export const AVAILABILITY_STATUS =
+  "Open to Embedded, Instrumentation & Robotics Roles · Class of '27";
+
+export const INSTITUTIONAL_PROOF: InstitutionalProofItem[] = [
+  {
+    id: 'proof-drdo',
+    label: 'DIAT · DRDO',
+    targetId: 'exp-drdo-diat-2025',
+    section: 'experience',
+    fullName: 'Defence Institute of Advanced Technology (DIAT), DRDO',
+  },
+  {
+    id: 'proof-nitttr',
+    label: 'NITTTR Chennai',
+    targetId: 'exp-nitttr-2025',
+    section: 'experience',
+    fullName: 'NITTTR Chennai (Ministry of Education, Govt. of India)',
+  },
+  {
+    id: 'proof-eaton',
+    label: 'Eaton',
+    targetId: 'exp-eaton-2025',
+    section: 'experience',
+    fullName: 'Eaton Power Quality Pvt. Ltd.',
+  },
+  {
+    id: 'proof-iisc',
+    label: 'IISc Bengaluru',
+    targetId: 'cert-iisc-perovskite',
+    section: 'certificates',
+    fullName: 'Centre for Nano Science and Engineering (CeNSE), IISc Bengaluru',
+  },
+  {
+    id: 'proof-vit',
+    label: 'VIT Vellore',
+    targetId: 'cert-vit-esp32-workshop',
+    section: 'certificates',
+    fullName: 'School of Electronics Engineering (SENSE), VIT Vellore',
+  },
+  {
+    id: 'proof-cii',
+    label: 'CII',
+    targetId: 'cert-cii-eaton',
+    section: 'certificates',
+    fullName: 'Confederation of Indian Industry (CII) & Eaton Program',
+  },
+  {
+    id: 'proof-cses',
+    label: 'CSES',
+    targetId: 'exp-cses-2026',
+    section: 'experience',
+    fullName: 'Cornerstone Engineering Solutions (CSES)',
+  },
+];
 
 export const PROJECTS: ProjectItem[] = [
   {
@@ -119,6 +190,14 @@ export const PROJECTS: ProjectItem[] = [
         'Multi-sensor edge acquisition node anchored on an ESP32 sampling vibration (MPU6050 via I2C), casing thermal state (DS18B20 via 1-Wire), AC mains voltage (ZMPT101B), and line current (WCS1700 Hall-effect sensor).',
         'Signal conditioning, RMS calculation, and real-time packet streaming over Wi-Fi to a Python analytics pipeline.',
         'Digital-twin health dashboard synchronizing live pump state, anomaly flags, vibration spectra, and thermal/electrical thresholds.',
+      ],
+      specs: [
+        { label: 'Target Asset', value: '230 V AC, 1/2 HP Induction Water Pump' },
+        { label: 'Edge MCU', value: 'ESP32 (Wi-Fi Telemetry Stream)' },
+        { label: 'Vibration & Thermal', value: 'MPU6050 (I2C) · DS18B20 (1-Wire)' },
+        { label: 'Electrical Sensing', value: 'ZMPT101B (V AC) · WCS1700 (Hall Current)' },
+        { label: 'Analytics Layer', value: 'Python Signal Processing & Health Index' },
+        { label: 'Fault Diagnostics', value: 'Bearing Wear, Dry Run, Overcurrent' },
       ],
       hardwareStack: ['230 V AC 1/2 HP Pump', 'ESP32', 'MPU6050', 'DS18B20', 'ZMPT101B', 'WCS1700'],
       softwareStack: ['C/C++ Firmware', 'Python Analytics', 'Digital Twin Dashboard', 'Real-Time Telemetry'],
@@ -149,6 +228,14 @@ export const PROJECTS: ProjectItem[] = [
         'Real-time multi-plot trend charts paired with configurable warning/alarm threshold comparators.',
         'Automated event logging for post-run inspection and anomaly traceability.',
       ],
+      specs: [
+        { label: 'Environment', value: 'NI LabVIEW Virtual Instrumentation' },
+        { label: 'Acquisition', value: 'Synchronized Multi-Channel DAQ' },
+        { label: 'VI Architecture', value: 'Decoupled DAQ, Filtering & UI Loops' },
+        { label: 'Fault Detection', value: 'Configurable Warning / Alarm Comparators' },
+        { label: 'Visualization', value: 'Real-Time Multi-Plot Trend Charts' },
+        { label: 'Data Persistence', value: 'Automated Timestamped Event Logging' },
+      ],
       hardwareStack: ['Multi-Sensor Conditioning Front-End', 'DAQ Interface'],
       softwareStack: ['NI LabVIEW', 'Real-Time Visualization', 'Threshold Anomaly Logic', 'Data Logging'],
       outcomes: [
@@ -178,6 +265,14 @@ export const PROJECTS: ProjectItem[] = [
         'Modular ROS 2 nodes coordinating telemetry topics, TF transforms, and autonomous navigation behaviors.',
         'Live introspection of costmaps, trajectories, and sensor frames inside RViz.',
       ],
+      specs: [
+        { label: 'Middleware', value: 'ROS 2 (Pub/Sub Nodes & TF2)' },
+        { label: 'Physics Engine', value: 'Gazebo + URDF / Xacro Modeling' },
+        { label: 'Visualization', value: 'RViz Costmaps, Frames & Trajectories' },
+        { label: 'Virtual Sensors', value: 'LiDAR Scan & Differential Odometry' },
+        { label: 'Control Language', value: 'Python Autonomous Navigation Stack' },
+        { label: 'Competition', value: 'IIT Bombay e-Yantra (Niti Vahan Track)' },
+      ],
       hardwareStack: ['Simulated Differential-Drive Platform', 'Virtual Lidar & Odometry'],
       softwareStack: ['ROS 2', 'Gazebo', 'RViz', 'Python', 'URDF / TF2'],
       outcomes: [
@@ -205,6 +300,14 @@ export const PROJECTS: ProjectItem[] = [
       architecture: [
         'Weighted multi-sensor IR reflectance array computing continuous lateral tracking error.',
         'Discrete PID controller calculating differential PWM motor commands at fixed loop timing.',
+      ],
+      specs: [
+        { label: 'Control Strategy', value: 'Discrete Closed-Loop PID (Kp · Ki · Kd)' },
+        { label: 'Sensor Front-End', value: 'Weighted Multi-Sensor IR Reflectance Array' },
+        { label: 'Motor Drive', value: 'H-Bridge Driver · Differential PWM' },
+        { label: 'Actuators', value: 'Dual DC Geared Motors' },
+        { label: 'Firmware', value: 'Embedded C/C++ (Fixed Loop Timing)' },
+        { label: 'Performance', value: 'Damped Oscillation & Sharp-Bend Stability' },
       ],
       hardwareStack: ['Microcontroller', 'IR Sensor Array', 'H-Bridge Motor Driver', 'DC Geared Motors'],
       softwareStack: ['Embedded C/C++', 'Discrete PID Loop', 'PWM Speed Modulation'],

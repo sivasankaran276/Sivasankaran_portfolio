@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Award, Briefcase, FileText, HeartHandshake, Image as ImageIcon } from 'lucide-react';
 import { CREDENTIALS, type CredentialCategory } from '../data/portfolio';
@@ -10,6 +10,7 @@ const FILTER_TABS: FilterTab[] = ['All', 'Internships', 'Awards & Programs', 'Co
 
 interface AchievementsSectionProps {
   onOpenPdf: (doc: PdfDocumentPreview) => void;
+  highlightedId?: string | null;
 }
 
 function CategoryIcon({ category }: { category: CredentialCategory }) {
@@ -22,8 +23,15 @@ function CategoryIcon({ category }: { category: CredentialCategory }) {
   return <Award className="h-4 w-4 text-[#C26D3A]" />;
 }
 
-export function AchievementsSection({ onOpenPdf }: AchievementsSectionProps) {
+export function AchievementsSection({ onOpenPdf, highlightedId }: AchievementsSectionProps) {
   const [activeFilter, setActiveFilter] = useState<FilterTab>('All');
+
+  // Ensure a deep-linked credential from the proof strip is always visible
+  useEffect(() => {
+    if (highlightedId?.startsWith('cert-')) {
+      setActiveFilter('All');
+    }
+  }, [highlightedId]);
 
   const filteredCredentials =
     activeFilter === 'All'
@@ -89,16 +97,25 @@ export function AchievementsSection({ onOpenPdf }: AchievementsSectionProps) {
         {/* Credentials Grid */}
         <motion.div layout className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
-            {filteredCredentials.map((cred) => (
-              <motion.article
-                key={cred.id}
-                layout
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.97 }}
-                transition={{ duration: 0.24 }}
-                className="group flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D1D5DB] hover:bg-white hover:shadow-md hover:shadow-black/[0.04]"
-              >
+            {filteredCredentials.map((cred) => {
+              const anchorId = `cert-${cred.id}`;
+              const isFocused = highlightedId === anchorId;
+
+              return (
+                <motion.article
+                  key={cred.id}
+                  id={anchorId}
+                  layout
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{ duration: 0.24 }}
+                  className={`group flex scroll-mt-24 flex-col justify-between rounded-xl border p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D1D5DB] hover:bg-white hover:shadow-md hover:shadow-black/[0.04] ${
+                    isFocused
+                      ? 'border-[#C26D3A] bg-white ring-2 ring-[#C26D3A]/20'
+                      : 'border-[#E5E7EB] bg-[#FAFAFA]'
+                  }`}
+                >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-2 font-mono text-[11px] font-medium text-[#4B5563]">
@@ -153,7 +170,8 @@ export function AchievementsSection({ onOpenPdf }: AchievementsSectionProps) {
                   )}
                 </div>
               </motion.article>
-            ))}
+              );
+            })}
           </AnimatePresence>
         </motion.div>
       </div>

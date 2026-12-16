@@ -5,9 +5,10 @@ import type { PdfDocumentPreview } from './PdfPreviewModal';
 
 interface ExperienceTimelineProps {
   onOpenPdf: (doc: PdfDocumentPreview) => void;
+  highlightedId?: string | null;
 }
 
-export function ExperienceTimeline({ onOpenPdf }: ExperienceTimelineProps) {
+export function ExperienceTimeline({ onOpenPdf, highlightedId }: ExperienceTimelineProps) {
   return (
     <section id="experience" className="border-b border-[#E5E7EB] bg-[#F7F7F7] py-20 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
@@ -29,27 +30,36 @@ export function ExperienceTimeline({ onOpenPdf }: ExperienceTimelineProps) {
           <div className="space-y-7">
             {EXPERIENCES.map((item, idx) => {
               const isLatest = idx === 0;
+              const anchorId = `exp-${item.id}`;
+              const isFocused = highlightedId === anchorId;
 
               return (
                 <motion.article
                   key={item.id}
+                  id={anchorId}
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.4, delay: idx * 0.05 }}
-                  className="group relative"
+                  className="group relative scroll-mt-24"
                 >
                   {/* Timeline Node: Latest role highlighted in copper */}
                   <span
                     aria-hidden="true"
                     className={`absolute top-7 -left-[26px] h-3.5 w-3.5 rounded-full border-2 transition-all duration-200 sm:-left-[38px] ${
-                      isLatest
+                      isLatest || isFocused
                         ? 'border-[#C26D3A] bg-[#C26D3A] ring-4 ring-[#C26D3A]/15'
                         : 'border-[#9CA3AF] bg-white group-hover:border-[#111111] group-hover:bg-[#111111]'
                     }`}
                   />
 
-                  <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-200 hover:border-[#D1D5DB] hover:shadow-lg hover:shadow-black/[0.04] sm:p-7">
+                  <div
+                    className={`rounded-xl border bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-300 hover:border-[#D1D5DB] hover:shadow-lg hover:shadow-black/[0.04] sm:p-7 ${
+                      isFocused
+                        ? 'border-[#C26D3A] ring-2 ring-[#C26D3A]/20'
+                        : 'border-[#E5E7EB]'
+                    }`}
+                  >
                     {/* Top Row: Role & Org + Date Pill */}
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                       <div>
