@@ -1,4 +1,11 @@
+import { motion } from 'framer-motion';
 import { ABOUT_CONTENT, TOOLS_USED } from '../data/portfolio';
+
+const SNAPPY_SPRING = {
+  type: 'spring' as const,
+  stiffness: 450,
+  damping: 32,
+};
 
 export function AboutSkillsSection() {
   return (
@@ -39,23 +46,31 @@ export function AboutSkillsSection() {
           </div>
         </div>
 
-        {/* Flat 2-Column Monospace Tools List */}
-        <div className="mt-16 border-t border-[#E5E7EB] pt-12">
-          <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-12">
-            {TOOLS_USED.map((group) => (
-              <div key={group.title}>
-                <h3 className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#6B7280] uppercase">
-                  {group.title}
-                </h3>
-                <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[13px] text-[#111111]">
-                  {group.items.map((tool) => (
-                    <li key={tool} className="text-[#374151]">
-                      {tool}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+        {/* Structured Engineering Stack Architectural Spec Grid */}
+        <div className="mt-16">
+          <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#E5E7EB]">
+            <div className="grid grid-cols-1 gap-px md:grid-cols-2">
+              {TOOLS_USED.map((domain) => (
+                <div key={domain.code} className="bg-white p-5 sm:p-6">
+                  <h3 className="font-mono text-[11px] font-semibold tracking-widest text-[#6B7280] uppercase">
+                    {domain.code} · {domain.title}
+                  </h3>
+                  <ul className="mt-4 flex flex-wrap gap-2">
+                    {domain.items.map((tool) => (
+                      <li key={tool}>
+                        <motion.span
+                          whileTap={{ scale: 0.96 }}
+                          transition={SNAPPY_SPRING}
+                          className="inline-flex cursor-default select-none items-center rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 py-1 font-mono text-xs text-[#111111] transition-colors duration-150 hover:border-[#111111]/40 hover:bg-white"
+                        >
+                          {tool}
+                        </motion.span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

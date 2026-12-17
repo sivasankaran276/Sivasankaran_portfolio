@@ -30,6 +30,7 @@ export interface ProjectItem {
 }
 
 export interface ToolCategory {
+  code: string;
   title: string;
   items: string[];
 }
@@ -254,32 +255,24 @@ export const PROJECTS: ProjectItem[] = [
 
 export const TOOLS_USED: ToolCategory[] = [
   {
-    title: 'Hardware & Instrumentation',
-    items: [
-      'ESP32',
-      'STM32',
-      'Arduino Uno',
-      '8085 / 8086',
-      'UART / SPI / I2C',
-      'MPU6050 & DS18B20',
-      'WCS1700 & ZMPT101B',
-      'Relay Logic',
-      'Schematic Capture & PCB Layout',
-    ],
+    code: '01',
+    title: 'Embedded & Hardware',
+    items: ['ESP32', 'STM32', 'Arduino', 'Embedded C', 'PCB Design'],
   },
   {
-    title: 'Software & Simulation',
-    items: [
-      'C / C++',
-      'Python',
-      'ROS 2',
-      'Gazebo & RViz',
-      'CoppeliaSim',
-      'NI LabVIEW',
-      'CST Studio Suite',
-      'Proteus',
-      'Verilog / VHDL',
-    ],
+    code: '02',
+    title: 'Instrumentation & RF',
+    items: ['LabVIEW', 'CST Studio Suite', 'Sensors & DAQ', 'Control Systems', 'Verilog / VHDL'],
+  },
+  {
+    code: '03',
+    title: 'Robotics & Simulation',
+    items: ['ROS 2', 'Gazebo', 'RViz', 'CoppeliaSim', 'MATLAB'],
+  },
+  {
+    code: '04',
+    title: 'Software & Tooling',
+    items: ['C / C++', 'Python', 'FastAPI', 'TypeScript / React', 'Linux & Git'],
   },
 ];
 

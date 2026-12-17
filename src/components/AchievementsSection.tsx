@@ -90,10 +90,14 @@ export function AchievementsSection({ onOpenPdf }: AchievementsSectionProps) {
           })}
         </div>
 
-        {/* Tactile Animated Certificate Index List */}
-        <motion.ul layout className="space-y-2.5">
+        {/* Compact Rectangular Certificate Card Grid */}
+        <motion.ul layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout" initial={false}>
             {filteredCredentials.map((cred, index) => {
+              const metaLabel = cred.date
+                ? `${cred.category} · ${cred.date}`
+                : cred.category;
+
               const handleOpen = () => {
                 if (!cred.certificateUrl) return;
                 onOpenPdf({
@@ -109,21 +113,20 @@ export function AchievementsSection({ onOpenPdf }: AchievementsSectionProps) {
                   key={cred.id}
                   id={`cert-${cred.id}`}
                   layout
-                  initial={{ opacity: 0, y: 8, scale: 0.99 }}
+                  initial={{ opacity: 0, y: 8, scale: 0.98 }}
                   animate={{
                     opacity: 1,
                     y: 0,
                     scale: 1,
                     transition: {
                       ...SNAPPY_SPRING,
-                      delay: Math.min(index * 0.022, 0.16),
-                      opacity: { duration: 0.16, delay: Math.min(index * 0.022, 0.16) },
+                      delay: Math.min(index * 0.02, 0.16),
+                      opacity: { duration: 0.16, delay: Math.min(index * 0.02, 0.16) },
                     },
                   }}
                   exit={{
                     opacity: 0,
-                    y: -6,
-                    scale: 0.98,
+                    scale: 0.96,
                     transition: { duration: 0.14, ease: 'easeOut' },
                   }}
                   transition={{ layout: { type: 'spring', stiffness: 450, damping: 34 } }}
@@ -133,42 +136,40 @@ export function AchievementsSection({ onOpenPdf }: AchievementsSectionProps) {
                     <motion.button
                       type="button"
                       onClick={handleOpen}
-                      whileTap={{ scale: 0.985 }}
+                      whileTap={{ scale: 0.98 }}
                       transition={SNAPPY_SPRING}
-                      className="group grid w-full cursor-pointer grid-cols-1 items-center gap-2 rounded-xl border border-[#ECEEEF] bg-[#FAFAFA]/60 px-4 py-3.5 text-left transition-all duration-150 hover:border-[#111111]/40 hover:bg-white hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]/15 sm:grid-cols-12 sm:gap-4"
+                      className="group flex h-full w-full cursor-pointer flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#111111]/35 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]/15"
                     >
-                      {/* Date */}
-                      <span className="font-mono text-[11px] text-[#6B7280] sm:col-span-3">
-                        {cred.date ?? '—'}
-                      </span>
-
-                      {/* Title & Issuer */}
-                      <div className="min-w-0 sm:col-span-7">
-                        <p className="text-sm font-medium text-[#111111] transition-colors group-hover:text-[#111111]">
-                          {cred.title}
-                        </p>
-                        <p className="mt-0.5 text-xs text-[#6B7280]">{cred.issuer}</p>
+                      {/* Top Row: Monospace Category/Date + ArrowUpRight */}
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-mono text-[10px] tracking-wider text-[#6B7280] uppercase">
+                          {metaLabel}
+                        </span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF] transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#111111]" />
                       </div>
 
-                      {/* Tactile View Pill */}
-                      <div className="mt-1 flex sm:col-span-2 sm:mt-0 sm:justify-end">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-[#4B5563] transition-all duration-150 group-hover:border-[#111111] group-hover:bg-[#111111] group-hover:text-white">
-                          <span>View</span>
-                          <ArrowUpRight className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                        </span>
+                      {/* Body: Title & Issuer */}
+                      <div className="mt-3">
+                        <p className="text-[15px] leading-snug font-semibold text-[#111111]">
+                          {cred.title}
+                        </p>
+                        <p className="mt-1.5 text-xs text-[#6B7280]">{cred.issuer}</p>
                       </div>
                     </motion.button>
                   ) : (
-                    <div className="grid grid-cols-1 items-center gap-2 rounded-xl border border-[#ECEEEF] bg-[#FAFAFA]/40 px-4 py-3.5 sm:grid-cols-12 sm:gap-4">
-                      <span className="font-mono text-[11px] text-[#6B7280] sm:col-span-3">
-                        {cred.date ?? '—'}
-                      </span>
-                      <div className="min-w-0 sm:col-span-7">
-                        <p className="text-sm font-medium text-[#111111]">{cred.title}</p>
-                        <p className="mt-0.5 text-xs text-[#6B7280]">{cred.issuer}</p>
+                    <div className="flex h-full flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-mono text-[10px] tracking-wider text-[#6B7280] uppercase">
+                          {metaLabel}
+                        </span>
+                        <span className="font-mono text-[10px] text-[#9CA3AF]">—</span>
                       </div>
-                      <div className="mt-1 sm:col-span-2 sm:mt-0 sm:text-right">
-                        <span className="font-mono text-[11px] text-[#9CA3AF]">—</span>
+
+                      <div className="mt-3">
+                        <p className="text-[15px] leading-snug font-semibold text-[#111111]">
+                          {cred.title}
+                        </p>
+                        <p className="mt-1.5 text-xs text-[#6B7280]">{cred.issuer}</p>
                       </div>
                     </div>
                   )}
