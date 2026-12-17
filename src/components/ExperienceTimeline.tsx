@@ -26,8 +26,10 @@ export function ExperienceTimeline({ onOpenPdf }: ExperienceTimelineProps) {
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         {/* Section Hairline Header */}
         <div className="section-divider mb-14 lg:mb-16">
-          <h2 className="shrink-0 font-mono text-[11px] font-semibold tracking-[0.24em] text-[#6B7280] uppercase">
-            Experience
+          <h2 className="inline-flex shrink-0 items-center gap-2.5 font-mono text-[11px] font-semibold tracking-[0.24em] text-[#B45A27] uppercase">
+            <span className="h-[1.5px] w-5 bg-[#B45A27]/70" aria-hidden="true" />
+            <span>Experience</span>
+            <span className="h-[1.5px] w-5 bg-[#B45A27]/70" aria-hidden="true" />
           </h2>
         </div>
 
@@ -43,14 +45,16 @@ export function ExperienceTimeline({ onOpenPdf }: ExperienceTimelineProps) {
               <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
                 <div>
                   <h3 className="text-base font-bold tracking-[-0.015em] text-[#111111] sm:text-lg">
-                    {item.organization}
+                    {item.role}
                   </h3>
-                  <p className="mt-0.5 font-mono text-xs text-[#6B7280]">{item.role}</p>
+                  <p className="mt-0.5 font-mono text-xs font-medium text-[#0F766E]">
+                    {item.organization}
+                  </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-[#6B7280] sm:text-right">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-[#64748B] sm:text-right">
                   <span>{item.period}</span>
-                  <span className="text-[#D1D5DB]">·</span>
+                  <span className="text-[#CBD5E1]">·</span>
                   <span>{item.location}</span>
                 </div>
               </div>
@@ -70,10 +74,10 @@ export function ExperienceTimeline({ onOpenPdf }: ExperienceTimelineProps) {
 
               {/* Footer Row: Optional Mentor / ID + Tactile Pill Actions */}
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#F0F1F3] pt-3.5 text-xs">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#6B7280]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#64748B]">
                   {item.mentor && <span>Mentor: {item.mentor}</span>}
                   {item.credentialId && (
-                    <span className="font-mono text-[11px] text-[#9CA3AF]">
+                    <span className="font-mono text-[11px] text-[#64748B]">
                       {item.credentialId}
                     </span>
                   )}

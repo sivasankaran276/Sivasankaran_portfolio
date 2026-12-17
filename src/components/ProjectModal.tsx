@@ -51,11 +51,11 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E5E7EB] bg-[#FAFAFA] px-5 py-4 sm:px-6 sm:py-5">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-medium text-[#C26D3A]">
+                  <span className="font-mono text-xs font-medium text-[#0F766E]">
                     {project.subtitle}
                   </span>
-                  <span className="text-[#D1D5DB]">·</span>
-                  <span className="font-mono text-xs text-[#6B7280]">{project.year}</span>
+                  <span className="text-[#CBD5E1]">·</span>
+                  <span className="font-mono text-xs text-[#64748B]">{project.year}</span>
                 </div>
                 <h3
                   id="project-modal-title"
@@ -91,15 +91,15 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 <section aria-labelledby="section-overview-problem">
                   <h4
                     id="section-overview-problem"
-                    className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#6B7280] uppercase"
+                    className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#0F766E] uppercase"
                   >
                     01 · Overview &amp; Problem
                   </h4>
-                  <p className="mt-2.5 text-[15px] leading-relaxed text-[#111111]">
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-[#4B5563]">
                     {project.caseStudy.overview}
                   </p>
                   <div className="mt-3.5 rounded-xl border border-[#E5E7EB] bg-[#F7F7F7] px-4 py-3.5">
-                    <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#C26D3A] uppercase">
+                    <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#B45A27] uppercase">
                       Problem Statement
                     </span>
                     <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
@@ -112,7 +112,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 <section aria-labelledby="section-architecture" className="border-t border-[#F0F1F3] pt-6">
                   <h4
                     id="section-architecture"
-                    className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#6B7280] uppercase"
+                    className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#0F766E] uppercase"
                   >
                     <Layers className="h-3.5 w-3.5 text-[#0F766E]" />
                     <span>02 · System Architecture</span>
@@ -123,7 +123,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                         key={point}
                         className="flex items-start gap-2.5 text-sm leading-relaxed text-[#4B5563]"
                       >
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C26D3A]" />
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B45A27]" />
                         <span>{point}</span>
                       </li>
                     ))}
@@ -134,9 +134,9 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 <section aria-labelledby="section-specs" className="border-t border-[#F0F1F3] pt-6">
                   <h4
                     id="section-specs"
-                    className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#6B7280] uppercase"
+                    className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#0F766E] uppercase"
                   >
-                    <FileSpreadsheet className="h-3.5 w-3.5 text-[#C26D3A]" />
+                    <FileSpreadsheet className="h-3.5 w-3.5 text-[#0F766E]" />
                     <span>03 · Key Technical Specs</span>
                   </h4>
 
@@ -147,7 +147,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                           <tr key={spec.label} className="bg-white even:bg-[#FAFAFA]">
                             <th
                               scope="row"
-                              className="w-[38%] px-4 py-2.5 font-mono text-[11px] font-semibold tracking-wide text-[#6B7280] uppercase sm:w-[34%]"
+                              className="w-[38%] px-4 py-2.5 font-mono text-[11px] font-semibold tracking-wide text-[#64748B] uppercase sm:w-[34%]"
                             >
                               {spec.label}
                             </th>
@@ -163,7 +163,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                   {/* Hardware & Software Tag Strip */}
                   <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-3.5 py-3">
-                      <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#C26D3A] uppercase">
+                      <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#B45A27] uppercase">
                         <Cpu className="h-3 w-3" />
                         <span>Hardware</span>
                       </p>
@@ -171,7 +171,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                         {project.caseStudy.hardwareStack.map((item) => (
                           <span
                             key={item}
-                            className="rounded-md border border-[#E5E7EB] bg-white px-2 py-0.5 font-mono text-[11px] text-[#111111]"
+                            className="rounded-md border border-[#E5E7EB] bg-white px-2 py-0.5 font-mono text-[11px] text-[#4B5563]"
                           >
                             {item}
                           </span>
@@ -188,7 +188,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                         {project.caseStudy.softwareStack.map((item) => (
                           <span
                             key={item}
-                            className="rounded-md border border-[#E5E7EB] bg-white px-2 py-0.5 font-mono text-[11px] text-[#111111]"
+                            className="rounded-md border border-[#E5E7EB] bg-white px-2 py-0.5 font-mono text-[11px] text-[#4B5563]"
                           >
                             {item}
                           </span>
@@ -202,7 +202,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 <section aria-labelledby="section-outcome" className="border-t border-[#F0F1F3] pt-6">
                   <h4
                     id="section-outcome"
-                    className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#6B7280] uppercase"
+                    className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#0F766E] uppercase"
                   >
                     04 · Outcome
                   </h4>

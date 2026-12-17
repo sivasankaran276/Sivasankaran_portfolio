@@ -314,13 +314,6 @@ function ProjectCard({
   onSelect: (project: ProjectItem) => void;
   horizontal?: boolean;
 }) {
-  const accentColor =
-    project.category === 'hardware'
-      ? 'text-[#C26D3A]'
-      : project.category === 'software'
-        ? 'text-[#0F766E]'
-        : 'text-[#4B5563]';
-
   return (
     <motion.article
       initial={{ opacity: 0, y: 12 }}
@@ -354,7 +347,7 @@ function ProjectCard({
         }`}
       >
         <ProjectVisualBanner type={project.diagramType} />
-        <span className="absolute top-3 right-3 rounded-md border border-[#E5E7EB] bg-white/95 px-2 py-0.5 font-mono text-[10px] font-medium tracking-wider text-[#6B7280]">
+        <span className="absolute top-3 right-3 rounded-md border border-[#E5E7EB] bg-white/95 px-2 py-0.5 font-mono text-[10px] font-medium tracking-wider text-[#64748B]">
           {project.year}
         </span>
       </div>
@@ -362,7 +355,7 @@ function ProjectCard({
       {/* Card Body */}
       <div className={`flex flex-1 flex-col justify-between ${horizontal ? 'p-6 sm:p-8' : 'p-6'}`}>
         <div>
-          <p className={`font-mono text-[11px] font-medium tracking-wide ${accentColor}`}>
+          <p className="font-mono text-[11px] font-medium tracking-wide text-[#0F766E]">
             {project.subtitle}
           </p>
           <h3 className="mt-1.5 text-lg font-bold tracking-[-0.02em] text-[#111111]">
@@ -388,9 +381,9 @@ function ProjectCard({
           <div className="flex items-center justify-between border-t border-[#F0F1F3] pt-3.5">
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#111111]">
               <span>View Case Study</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#6B7280] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#111111]" />
+              <ArrowRight className="h-3.5 w-3.5 text-[#64748B] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#111111]" />
             </span>
-            <span className="font-mono text-[10px] tracking-wider text-[#9CA3AF] uppercase">
+            <span className="font-mono text-[10px] tracking-wider text-[#64748B] uppercase">
               {project.category}
             </span>
           </div>
@@ -411,8 +404,10 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Hairline Divider Header */}
         <div className="section-divider mb-12 lg:mb-14">
-          <h2 className="shrink-0 font-mono text-[11px] font-semibold tracking-[0.24em] text-[#6B7280] uppercase">
-            Selected Projects
+          <h2 className="inline-flex shrink-0 items-center gap-2.5 font-mono text-[11px] font-semibold tracking-[0.24em] text-[#B45A27] uppercase">
+            <span className="h-[1.5px] w-5 bg-[#B45A27]/70" aria-hidden="true" />
+            <span>Selected Projects</span>
+            <span className="h-[1.5px] w-5 bg-[#B45A27]/70" aria-hidden="true" />
           </h2>
         </div>
 

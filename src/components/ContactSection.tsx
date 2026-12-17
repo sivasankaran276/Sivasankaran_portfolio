@@ -166,8 +166,10 @@ export function ContactSection() {
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         {/* Section Hairline Header */}
         <div className="section-divider mb-14">
-          <h2 className="shrink-0 font-mono text-[11px] font-semibold tracking-[0.24em] text-[#6B7280] uppercase">
-            Get in Touch
+          <h2 className="inline-flex shrink-0 items-center gap-2.5 font-mono text-[11px] font-semibold tracking-[0.24em] text-[#B45A27] uppercase">
+            <span className="h-[1.5px] w-5 bg-[#B45A27]/70" aria-hidden="true" />
+            <span>Get in Touch</span>
+            <span className="h-[1.5px] w-5 bg-[#B45A27]/70" aria-hidden="true" />
           </h2>
         </div>
 
@@ -192,11 +194,11 @@ export function ContactSection() {
                       href={`mailto:${SITE_META.email}`}
                       className="flex min-w-0 flex-1 items-center gap-3"
                     >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F7F7F7] text-[#C26D3A]">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F7F7F7] text-[#B45A27]">
                         <Mail className="h-4 w-4" />
                       </span>
                       <div className="min-w-0">
-                        <p className="font-mono text-[10px] tracking-wider text-[#9CA3AF] uppercase">
+                        <p className="font-mono text-[10px] font-medium tracking-wider text-[#0F766E] uppercase">
                           Email
                         </p>
                         <p className="truncate text-sm font-semibold text-[#111111]">
@@ -255,7 +257,7 @@ export function ContactSection() {
                         <Phone className="h-4 w-4" />
                       </span>
                       <div className="min-w-0">
-                        <p className="font-mono text-[10px] tracking-wider text-[#9CA3AF] uppercase">
+                        <p className="font-mono text-[10px] font-medium tracking-wider text-[#0F766E] uppercase">
                           Phone
                         </p>
                         <p className="truncate text-sm font-semibold text-[#111111]">
@@ -310,7 +312,7 @@ export function ContactSection() {
                       <MapPin className="h-4 w-4" />
                     </span>
                     <div>
-                      <p className="font-mono text-[10px] tracking-wider text-[#9CA3AF] uppercase">
+                      <p className="font-mono text-[10px] font-medium tracking-wider text-[#0F766E] uppercase">
                         Location
                       </p>
                       <p className="text-sm font-semibold text-[#111111]">{SITE_META.location}</p>
@@ -328,7 +330,7 @@ export function ContactSection() {
                   className="group flex items-center justify-between text-xs font-semibold text-[#111111] transition-colors hover:text-[#0F766E]"
                 >
                   <span className="font-mono">linkedin.com/in/sivasankaran-g-</span>
-                  <ExternalLink className="h-3.5 w-3.5 text-[#6B7280] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0F766E]" />
+                  <ExternalLink className="h-3.5 w-3.5 text-[#64748B] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0F766E]" />
                 </a>
               </div>
             </div>
@@ -356,7 +358,7 @@ export function ContactSection() {
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="block font-mono text-[11px] font-medium tracking-wider text-[#4B5563] uppercase"
+                    className="block font-mono text-[11px] font-medium tracking-wider text-[#334155] uppercase"
                   >
                     Name *
                   </label>
@@ -382,7 +384,7 @@ export function ContactSection() {
                 <div>
                   <label
                     htmlFor="contact-email"
-                    className="block font-mono text-[11px] font-medium tracking-wider text-[#4B5563] uppercase"
+                    className="block font-mono text-[11px] font-medium tracking-wider text-[#334155] uppercase"
                   >
                     Email *
                   </label>
@@ -409,7 +411,7 @@ export function ContactSection() {
               <div className="mt-5">
                 <label
                   htmlFor="contact-subject"
-                  className="block font-mono text-[11px] font-medium tracking-wider text-[#4B5563] uppercase"
+                  className="block font-mono text-[11px] font-medium tracking-wider text-[#334155] uppercase"
                 >
                   Subject
                 </label>
@@ -426,7 +428,7 @@ export function ContactSection() {
               <div className="mt-5">
                 <label
                   htmlFor="contact-message"
-                  className="block font-mono text-[11px] font-medium tracking-wider text-[#4B5563] uppercase"
+                  className="block font-mono text-[11px] font-medium tracking-wider text-[#334155] uppercase"
                 >
                   Message *
                 </label>
@@ -450,7 +452,7 @@ export function ContactSection() {
               </div>
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                <p className="text-xs text-[#6B7280]">
+                <p className="text-xs text-[#64748B]">
                   Prefer email?{' '}
                   <a
                     href={`mailto:${SITE_META.email}`}

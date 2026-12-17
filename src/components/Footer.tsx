@@ -25,12 +25,17 @@ export function Footer() {
       </div>
 
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 pt-9 pb-7 sm:flex-row sm:px-6 lg:px-8">
-        <p className="font-mono text-xs text-[#6B7280]">
-          &copy; {SITE_META.copyrightYear} {SITE_META.name}
+        <p className="font-mono text-xs text-[#64748B]">
+          &copy; {SITE_META.copyrightYear}{' '}
+          <span className="font-medium text-[#111111]">{SITE_META.name}</span>
         </p>
 
-        <p className="text-xs text-[#9CA3AF]">
-          Electronics, Instrumentation &amp; Robotics · Puducherry, India
+        <p className="text-xs text-[#64748B]">
+          <span className="text-[#4B5563]">Electronics, Instrumentation &amp; Robotics</span>
+          <span className="mx-1.5 text-[#CBD5E1]" aria-hidden="true">
+            ·
+          </span>
+          <span>Puducherry, India</span>
         </p>
       </div>
     </footer>

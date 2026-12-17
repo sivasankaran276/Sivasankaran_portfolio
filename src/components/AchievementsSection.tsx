@@ -34,8 +34,10 @@ export function AchievementsSection({ onOpenPdf }: AchievementsSectionProps) {
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         {/* Section Hairline Header */}
         <div className="section-divider mb-10">
-          <h2 className="shrink-0 font-mono text-[11px] font-semibold tracking-[0.24em] text-[#6B7280] uppercase">
-            Credentials &amp; Certificates
+          <h2 className="inline-flex shrink-0 items-center gap-2.5 font-mono text-[11px] font-semibold tracking-[0.24em] text-[#B45A27] uppercase">
+            <span className="h-[1.5px] w-5 bg-[#B45A27]/70" aria-hidden="true" />
+            <span>Credentials &amp; Certificates</span>
+            <span className="h-[1.5px] w-5 bg-[#B45A27]/70" aria-hidden="true" />
           </h2>
         </div>
 
@@ -79,7 +81,7 @@ export function AchievementsSection({ onOpenPdf }: AchievementsSectionProps) {
                   <span>{tab}</span>
                   <span
                     className={`font-mono text-[10px] ${
-                      isSelected ? 'text-neutral-400' : 'text-[#9CA3AF]'
+                      isSelected ? 'text-neutral-400' : 'text-[#64748B]'
                     }`}
                   >
                     {count}
@@ -94,10 +96,6 @@ export function AchievementsSection({ onOpenPdf }: AchievementsSectionProps) {
         <motion.ul layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout" initial={false}>
             {filteredCredentials.map((cred, index) => {
-              const metaLabel = cred.date
-                ? `${cred.category} · ${cred.date}`
-                : cred.category;
-
               const handleOpen = () => {
                 if (!cred.certificateUrl) return;
                 onOpenPdf({
@@ -142,10 +140,18 @@ export function AchievementsSection({ onOpenPdf }: AchievementsSectionProps) {
                     >
                       {/* Top Row: Monospace Category/Date + ArrowUpRight */}
                       <div className="flex items-start justify-between gap-2">
-                        <span className="font-mono text-[10px] tracking-wider text-[#6B7280] uppercase">
-                          {metaLabel}
+                        <span className="font-mono text-[10px] tracking-wider uppercase">
+                          <span className="font-medium text-[#0F766E]">{cred.category}</span>
+                          {cred.date && (
+                            <>
+                              <span className="mx-1.5 text-[#CBD5E1]" aria-hidden="true">
+                                ·
+                              </span>
+                              <span className="text-[#64748B]">{cred.date}</span>
+                            </>
+                          )}
                         </span>
-                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF] transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#111111]" />
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#64748B] transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#111111]" />
                       </div>
 
                       {/* Body: Title & Issuer */}
@@ -153,23 +159,31 @@ export function AchievementsSection({ onOpenPdf }: AchievementsSectionProps) {
                         <p className="text-[15px] leading-snug font-semibold text-[#111111]">
                           {cred.title}
                         </p>
-                        <p className="mt-1.5 text-xs text-[#6B7280]">{cred.issuer}</p>
+                        <p className="mt-1.5 text-xs text-[#4B5563]">{cred.issuer}</p>
                       </div>
                     </motion.button>
                   ) : (
                     <div className="flex h-full flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-4">
                       <div className="flex items-start justify-between gap-2">
-                        <span className="font-mono text-[10px] tracking-wider text-[#6B7280] uppercase">
-                          {metaLabel}
+                        <span className="font-mono text-[10px] tracking-wider uppercase">
+                          <span className="font-medium text-[#0F766E]">{cred.category}</span>
+                          {cred.date && (
+                            <>
+                              <span className="mx-1.5 text-[#CBD5E1]" aria-hidden="true">
+                                ·
+                              </span>
+                              <span className="text-[#64748B]">{cred.date}</span>
+                            </>
+                          )}
                         </span>
-                        <span className="font-mono text-[10px] text-[#9CA3AF]">—</span>
+                        <span className="font-mono text-[10px] text-[#64748B]">—</span>
                       </div>
 
                       <div className="mt-3">
                         <p className="text-[15px] leading-snug font-semibold text-[#111111]">
                           {cred.title}
                         </p>
-                        <p className="mt-1.5 text-xs text-[#6B7280]">{cred.issuer}</p>
+                        <p className="mt-1.5 text-xs text-[#4B5563]">{cred.issuer}</p>
                       </div>
                     </div>
                   )}
