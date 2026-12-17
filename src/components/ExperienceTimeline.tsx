@@ -1,8 +1,15 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Activity, FileText } from 'lucide-react';
 import { EXPERIENCES } from '../data/portfolio';
 import type { PdfDocumentPreview } from './PdfPreviewModal';
 import { RfAntennaPlotter } from './RfAntennaPlotter';
+
+const SNAPPY_SPRING = {
+  type: 'spring' as const,
+  stiffness: 450,
+  damping: 32,
+};
 
 interface ExperienceTimelineProps {
   onOpenPdf: (doc: PdfDocumentPreview) => void;
@@ -30,7 +37,7 @@ export function ExperienceTimeline({ onOpenPdf }: ExperienceTimelineProps) {
             <article
               key={item.id}
               id={`exp-${item.id}`}
-              className="scroll-mt-24 rounded-xl border border-[#E5E7EB] bg-white p-6 transition-colors duration-200 hover:border-[#9CA3AF] sm:p-7"
+              className="scroll-mt-24 rounded-xl border border-[#E5E7EB] bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#111111]/30 hover:shadow-md sm:p-7"
             >
               {/* Top Row: Role & Organization + Period & Location */}
               <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
@@ -61,7 +68,7 @@ export function ExperienceTimeline({ onOpenPdf }: ExperienceTimelineProps) {
                 ))}
               </ul>
 
-              {/* Quiet Footer Row: Optional Mentor / ID + Plain Text Links */}
+              {/* Footer Row: Optional Mentor / ID + Tactile Pill Actions */}
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#F0F1F3] pt-3.5 text-xs">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#6B7280]">
                   {item.mentor && <span>Mentor: {item.mentor}</span>}
@@ -72,19 +79,26 @@ export function ExperienceTimeline({ onOpenPdf }: ExperienceTimelineProps) {
                   )}
                 </div>
 
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-2">
                   {item.id === 'drdo-diat-2025' && (
-                    <button
+                    <motion.button
                       type="button"
                       onClick={() => setShowRfSim((prev) => !prev)}
                       aria-expanded={showRfSim}
-                      className="font-mono text-xs text-[#6B7280] underline decoration-[#D1D5DB] underline-offset-4 transition-colors hover:text-[#111111] hover:decoration-[#111111]"
+                      whileTap={{ scale: 0.96 }}
+                      transition={SNAPPY_SPRING}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]/25 ${
+                        showRfSim
+                          ? 'border-[#0F766E] bg-[#0F766E] text-white shadow-2xs'
+                          : 'border-[#D1D5DB] bg-[#FAFAFA] text-[#4B5563] hover:border-[#0F766E] hover:bg-[#0F766E]/5 hover:text-[#0F766E]'
+                      }`}
                     >
-                      {showRfSim ? 'Hide S11 plot' : 'S11 plot'}
-                    </button>
+                      <Activity className="h-3.5 w-3.5" />
+                      <span>{showRfSim ? 'Hide S11 plot' : 'S11 plot'}</span>
+                    </motion.button>
                   )}
 
-                  <button
+                  <motion.button
                     type="button"
                     onClick={() =>
                       onOpenPdf({
@@ -94,10 +108,13 @@ export function ExperienceTimeline({ onOpenPdf }: ExperienceTimelineProps) {
                         credentialId: item.credentialId,
                       })
                     }
-                    className="font-mono text-xs font-medium text-[#111111] underline decoration-[#D1D5DB] underline-offset-4 transition-colors hover:text-[#C26D3A] hover:decoration-[#C26D3A]"
+                    whileTap={{ scale: 0.96 }}
+                    transition={SNAPPY_SPRING}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#111111] transition-all duration-150 hover:border-[#111111] hover:bg-[#111111] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]/20"
                   >
-                    Certificate
-                  </button>
+                    <FileText className="h-3.5 w-3.5" />
+                    <span>View Certificate</span>
+                  </motion.button>
                 </div>
               </div>
 
@@ -106,10 +123,14 @@ export function ExperienceTimeline({ onOpenPdf }: ExperienceTimelineProps) {
                 <AnimatePresence initial={false}>
                   {showRfSim && (
                     <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.28, ease: 'easeInOut' }}
+                      initial={{ opacity: 0, height: 0, y: -6 }}
+                      animate={{ opacity: 1, height: 'auto', y: 0 }}
+                      exit={{ opacity: 0, height: 0, y: -6 }}
+                      transition={{
+                        height: { type: 'spring', stiffness: 380, damping: 32 },
+                        y: { type: 'spring', stiffness: 420, damping: 32 },
+                        opacity: { duration: 0.2 },
+                      }}
                       className="overflow-hidden"
                     >
                       <RfAntennaPlotter />

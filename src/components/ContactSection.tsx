@@ -204,19 +204,45 @@ export function ContactSection() {
                         </p>
                       </div>
                     </a>
-                    <button
+                    <motion.button
                       type="button"
                       onClick={() => handleCopy(SITE_META.email, 'email', 'Email')}
                       aria-label="Copy email address"
                       title="Copy email"
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] text-[#4B5563] transition-colors hover:border-[#111111] hover:bg-white hover:text-[#111111]"
+                      whileTap={{ scale: 0.94 }}
+                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      className={`inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors active:scale-95 ${
+                        copiedKey === 'email'
+                          ? 'border-[#0F766E]/40 bg-[#0F766E]/5 text-[#0F766E]'
+                          : 'border-[#E5E7EB] bg-[#FAFAFA] text-[#4B5563] hover:border-[#111111] hover:bg-white hover:text-[#111111]'
+                      }`}
                     >
-                      {copiedKey === 'email' ? (
-                        <Check className="h-3.5 w-3.5 text-[#0F766E]" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                    </button>
+                      <AnimatePresence mode="wait" initial={false}>
+                        {copiedKey === 'email' ? (
+                          <motion.span
+                            key="email-check"
+                            initial={{ opacity: 0, scale: 0.5, rotate: -15 }}
+                            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                            exit={{ opacity: 0, scale: 0.5 }}
+                            transition={{ type: 'spring', stiffness: 520, damping: 26 }}
+                            className="inline-flex"
+                          >
+                            <Check className="h-3.5 w-3.5 text-[#0F766E]" />
+                          </motion.span>
+                        ) : (
+                          <motion.span
+                            key="email-copy"
+                            initial={{ opacity: 0, scale: 0.7 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.7 }}
+                            transition={{ duration: 0.12 }}
+                            className="inline-flex"
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </motion.button>
                   </div>
 
                   {/* Phone + Copy */}
@@ -237,19 +263,45 @@ export function ContactSection() {
                         </p>
                       </div>
                     </a>
-                    <button
+                    <motion.button
                       type="button"
                       onClick={() => handleCopy(SITE_META.phone, 'phone', 'Phone number')}
                       aria-label="Copy phone number"
                       title="Copy phone number"
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] text-[#4B5563] transition-colors hover:border-[#111111] hover:bg-white hover:text-[#111111]"
+                      whileTap={{ scale: 0.94 }}
+                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      className={`inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors active:scale-95 ${
+                        copiedKey === 'phone'
+                          ? 'border-[#0F766E]/40 bg-[#0F766E]/5 text-[#0F766E]'
+                          : 'border-[#E5E7EB] bg-[#FAFAFA] text-[#4B5563] hover:border-[#111111] hover:bg-white hover:text-[#111111]'
+                      }`}
                     >
-                      {copiedKey === 'phone' ? (
-                        <Check className="h-3.5 w-3.5 text-[#0F766E]" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                    </button>
+                      <AnimatePresence mode="wait" initial={false}>
+                        {copiedKey === 'phone' ? (
+                          <motion.span
+                            key="phone-check"
+                            initial={{ opacity: 0, scale: 0.5, rotate: -15 }}
+                            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                            exit={{ opacity: 0, scale: 0.5 }}
+                            transition={{ type: 'spring', stiffness: 520, damping: 26 }}
+                            className="inline-flex"
+                          >
+                            <Check className="h-3.5 w-3.5 text-[#0F766E]" />
+                          </motion.span>
+                        ) : (
+                          <motion.span
+                            key="phone-copy"
+                            initial={{ opacity: 0, scale: 0.7 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.7 }}
+                            transition={{ duration: 0.12 }}
+                            className="inline-flex"
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </motion.button>
                   </div>
 
                   {/* Location */}
@@ -407,10 +459,12 @@ export function ContactSection() {
                     Open mail client
                   </a>
                 </p>
-                <button
+                <motion.button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#111111] px-6 py-2.5 font-mono text-xs font-medium tracking-[0.12em] text-white uppercase shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0F766E] disabled:pointer-events-none disabled:opacity-60"
+                  whileTap={isSubmitting ? undefined : { scale: 0.96 }}
+                  transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#111111] px-6 py-2.5 font-mono text-xs font-medium tracking-[0.12em] text-white uppercase shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0F766E] active:scale-95 disabled:pointer-events-none disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <>
@@ -423,7 +477,7 @@ export function ContactSection() {
                       <span>Send Message</span>
                     </>
                   )}
-                </button>
+                </motion.button>
               </div>
             </form>
           </div>

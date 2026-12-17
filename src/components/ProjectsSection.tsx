@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '../data/portfolio';
+
+const SNAPPY_SPRING = {
+  type: 'spring' as const,
+  stiffness: 450,
+  damping: 32,
+};
 
 interface ProjectsSectionProps {
   onSelectProject: (project: ProjectItem) => void;
@@ -318,9 +324,14 @@ function ProjectCard({
   return (
     <motion.article
       initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      whileInView={{
+        opacity: 1,
+        y: 0,
+        transition: { duration: 0.35, ease: 'easeOut' },
+      }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.35, ease: 'easeOut' }}
+      whileTap={{ scale: 0.985 }}
+      transition={SNAPPY_SPRING}
       onClick={() => onSelect(project)}
       role="button"
       tabIndex={0}
@@ -330,7 +341,7 @@ function ProjectCard({
           onSelect(project);
         }
       }}
-      className={`group flex h-full cursor-pointer overflow-hidden rounded-xl border border-[#E5E7EB] bg-white transition-colors duration-200 hover:border-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111111]/15 ${
+      className={`group flex h-full cursor-pointer overflow-hidden rounded-xl border border-[#E5E7EB] bg-white transition-all duration-200 hover:-translate-y-1 hover:border-[#111111]/30 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#111111]/15 ${
         horizontal ? 'flex-col md:flex-row' : 'flex-col'
       }`}
     >
@@ -376,8 +387,8 @@ function ProjectCard({
           {/* Quiet Editorial Footer */}
           <div className="flex items-center justify-between border-t border-[#F0F1F3] pt-3.5">
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#111111]">
-              <span>Read Notes</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#6B7280] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#111111]" />
+              <span>View Case Study</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#6B7280] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#111111]" />
             </span>
             <span className="font-mono text-[10px] tracking-wider text-[#9CA3AF] uppercase">
               {project.category}
@@ -418,14 +429,18 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
             <AnimatePresence initial={false}>
               {showArchive && (
                 <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.3, ease: 'easeInOut' }}
+                  initial={{ opacity: 0, height: 0, y: -8 }}
+                  animate={{ opacity: 1, height: 'auto', y: 0 }}
+                  exit={{ opacity: 0, height: 0, y: -8 }}
+                  transition={{
+                    height: { type: 'spring', stiffness: 380, damping: 32 },
+                    y: { type: 'spring', stiffness: 420, damping: 32 },
+                    opacity: { duration: 0.2 },
+                  }}
                   className="overflow-hidden"
                 >
                   {archiveProjects.length === 1 ? (
-                    <div className="mt-7">
+                    <div className="mt-7 pb-1">
                       <ProjectCard
                         project={archiveProjects[0]}
                         onSelect={onSelectProject}
@@ -433,7 +448,7 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                       />
                     </div>
                   ) : (
-                    <div className="mt-7 grid grid-cols-1 gap-7 md:grid-cols-3">
+                    <div className="mt-7 grid grid-cols-1 gap-7 pb-1 md:grid-cols-3">
                       {archiveProjects.map((project) => (
                         <ProjectCard
                           key={project.id}
@@ -449,23 +464,25 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
 
             {/* Toggle Button */}
             <div className="mt-12 flex justify-center">
-              <button
+              <motion.button
                 type="button"
                 onClick={() => setShowArchive((prev) => !prev)}
                 aria-expanded={showArchive}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#D1D5DB] bg-white px-6 py-2.5 font-mono text-xs font-medium tracking-[0.12em] text-[#111111] uppercase shadow-2xs transition-all duration-200 hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+                whileTap={{ scale: 0.96 }}
+                transition={SNAPPY_SPRING}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#D1D5DB] bg-white px-6 py-2.5 font-mono text-xs font-medium tracking-[0.12em] text-[#111111] uppercase shadow-2xs transition-all duration-200 hover:border-[#111111] hover:bg-[#111111] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]/20"
               >
                 <span>
                   {showArchive
                     ? 'Show Featured Only'
                     : `View All Projects (${PROJECTS.length})`}
                 </span>
-                {showArchive ? (
-                  <ChevronUp className="h-4 w-4" />
-                ) : (
-                  <ChevronDown className="h-4 w-4" />
-                )}
-              </button>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${
+                    showArchive ? 'rotate-180' : ''
+                  }`}
+                />
+              </motion.button>
             </div>
           </>
         )}

@@ -43,7 +43,7 @@ export function PdfPreviewModal({ document: pdfDoc, onClose }: PdfPreviewModalPr
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.18 }}
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -51,10 +51,10 @@ export function PdfPreviewModal({ document: pdfDoc, onClose }: PdfPreviewModalPr
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm sm:p-6"
         >
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 14, scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 6 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
             className="flex h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-2xl"
           >
@@ -90,31 +90,37 @@ export function PdfPreviewModal({ document: pdfDoc, onClose }: PdfPreviewModalPr
               </div>
 
               <div className="flex items-center gap-2">
-                <a
+                <motion.a
                   href={pdfDoc.url}
                   download
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#4B5563] transition-colors hover:border-[#111111] hover:text-[#111111]"
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#4B5563] transition-colors hover:border-[#111111] hover:text-[#111111]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Download</span>
-                </a>
-                <a
+                </motion.a>
+                <motion.a
                   href={pdfDoc.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#111111] bg-[#111111] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#333333]"
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#111111] bg-[#111111] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#333333]"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   <span>{isImage ? 'Open Full Size' : 'Open in New Tab'}</span>
-                </a>
-                <button
+                </motion.a>
+                <motion.button
                   type="button"
                   onClick={onClose}
                   aria-label="Close certificate preview"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#4B5563] transition-colors hover:border-[#111111] hover:text-[#111111]"
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#4B5563] transition-colors hover:border-[#111111] hover:text-[#111111]"
                 >
                   <X className="h-4 w-4" />
-                </button>
+                </motion.button>
               </div>
             </div>
 
