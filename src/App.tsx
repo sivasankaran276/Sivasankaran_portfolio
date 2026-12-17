@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
-import type { InstitutionalProofItem, ProjectItem } from './data/portfolio';
+import type { ProjectItem } from './data/portfolio';
 import { Navbar } from './components/Navbar';
 import { HeroSplit } from './components/HeroSplit';
-import { InstitutionalProofStrip } from './components/InstitutionalProofStrip';
 import { ProjectsSection } from './components/ProjectsSection';
 import { ProjectModal } from './components/ProjectModal';
 import { AboutSkillsSection } from './components/AboutSkillsSection';
@@ -14,18 +13,13 @@ import { PdfPreviewModal, type PdfDocumentPreview } from './components/PdfPrevie
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { CommandPalette } from './components/CommandPalette';
-import { ChapterRail } from './components/ChapterRail';
-import { RecruiterDrawer } from './components/RecruiterDrawer';
 
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [selectedPdf, setSelectedPdf] = useState<PdfDocumentPreview | null>(null);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
-  const [recruiterDrawerOpen, setRecruiterDrawerOpen] = useState(false);
-  const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [globalToast, setGlobalToast] = useState<string | null>(null);
 
-  const highlightTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   const showGlobalToast = useCallback((message: string) => {
@@ -52,63 +46,24 @@ export default function App() {
 
   useEffect(() => {
     return () => {
-      if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     };
   }, []);
 
-  const handleNavigateTarget = useCallback(
-    (targetId: string, section: 'experience' | 'certificates') => {
-      setHighlightedId(targetId);
-      if (highlightTimerRef.current) {
-        window.clearTimeout(highlightTimerRef.current);
-      }
-
-      // Small delay ensures AchievementsSection resets filter to 'All' before scrolling if needed
-      window.setTimeout(() => {
-        const target = document.getElementById(targetId);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else {
-          const fallbackSection = document.getElementById(section);
-          fallbackSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 60);
-
-      highlightTimerRef.current = window.setTimeout(() => {
-        setHighlightedId((current) => (current === targetId ? null : current));
-      }, 2400);
-    },
-    []
-  );
-
-  const handleSelectInstitution = useCallback(
-    (item: InstitutionalProofItem) => {
-      handleNavigateTarget(item.targetId, item.section);
-    },
-    [handleNavigateTarget]
-  );
-
   return (
     <div className="min-h-screen bg-white text-[#222222]">
       <Navbar />
-      <ChapterRail />
 
       <main>
         <HeroSplit />
-        <InstitutionalProofStrip onSelectInstitution={handleSelectInstitution} />
         <ProjectsSection onSelectProject={setSelectedProject} />
-        <AboutSkillsSection
-          onSelectProject={setSelectedProject}
-          onNavigateTarget={handleNavigateTarget}
-          onOpenRecruiterView={() => setRecruiterDrawerOpen(true)}
-        />
-        <ExperienceTimeline onOpenPdf={setSelectedPdf} highlightedId={highlightedId} />
-        <AchievementsSection onOpenPdf={setSelectedPdf} highlightedId={highlightedId} />
+        <AboutSkillsSection />
+        <ExperienceTimeline onOpenPdf={setSelectedPdf} />
+        <AchievementsSection onOpenPdf={setSelectedPdf} />
         <ContactSection />
       </main>
 
-      <Footer onOpenRecruiterView={() => setRecruiterDrawerOpen(true)} />
+      <Footer />
 
       <ProjectModal
         project={selectedProject}
@@ -120,37 +75,16 @@ export default function App() {
         onClose={() => setSelectedPdf(null)}
       />
 
-      <RecruiterDrawer
-        open={recruiterDrawerOpen}
-        onClose={() => setRecruiterDrawerOpen(false)}
-        onSelectProject={(proj) => {
-          setSelectedPdf(null);
-          setSelectedProject(proj);
-        }}
-        onOpenPdf={(doc) => {
-          setSelectedProject(null);
-          setSelectedPdf(doc);
-        }}
-        onNotify={showGlobalToast}
-      />
-
       <CommandPalette
         open={commandPaletteOpen}
         onClose={() => setCommandPaletteOpen(false)}
         onSelectProject={(proj) => {
           setSelectedPdf(null);
-          setRecruiterDrawerOpen(false);
           setSelectedProject(proj);
         }}
         onOpenPdf={(doc) => {
           setSelectedProject(null);
-          setRecruiterDrawerOpen(false);
           setSelectedPdf(doc);
-        }}
-        onOpenRecruiterView={() => {
-          setSelectedProject(null);
-          setSelectedPdf(null);
-          setRecruiterDrawerOpen(true);
         }}
         onNotify={showGlobalToast}
       />

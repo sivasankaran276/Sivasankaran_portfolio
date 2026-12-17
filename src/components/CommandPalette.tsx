@@ -8,7 +8,6 @@ import {
   Download,
   ExternalLink,
   FileCheck2,
-  FileText,
   Search,
   Terminal,
   X,
@@ -16,7 +15,7 @@ import {
 import { CREDENTIALS, EXPERIENCES, PROJECTS, SITE_META, type ProjectItem } from '../data/portfolio';
 import type { PdfDocumentPreview } from './PdfPreviewModal';
 
-type CommandGroup = 'Quick Actions' | 'Sections' | 'Projects' | 'Verified Certificates';
+type CommandGroup = 'Sections' | 'Projects' | 'Certificates' | 'Quick Actions';
 
 interface CommandEntry {
   id: string;
@@ -25,7 +24,7 @@ interface CommandEntry {
   subtitle: string;
   keywords: string;
   badge?: string;
-  icon: 'brief' | 'section' | 'project' | 'cert' | 'download' | 'copy' | 'external';
+  icon: 'section' | 'project' | 'cert' | 'download' | 'copy' | 'external';
   action: () => void;
 }
 
@@ -34,22 +33,19 @@ interface CommandPaletteProps {
   onClose: () => void;
   onSelectProject: (project: ProjectItem) => void;
   onOpenPdf: (doc: PdfDocumentPreview) => void;
-  onOpenRecruiterView: () => void;
   onNotify: (message: string) => void;
 }
 
 const GROUP_ORDER: CommandGroup[] = [
-  'Quick Actions',
   'Sections',
   'Projects',
-  'Verified Certificates',
+  'Certificates',
+  'Quick Actions',
 ];
 
 function CommandIcon({ type, active }: { type: CommandEntry['icon']; active: boolean }) {
   const base = active ? 'text-[#C26D3A]' : 'text-[#6B7280]';
   switch (type) {
-    case 'brief':
-      return <FileText className={`h-4 w-4 ${base}`} />;
     case 'section':
       return <Compass className={`h-4 w-4 ${base}`} />;
     case 'project':
@@ -72,7 +68,6 @@ export function CommandPalette({
   onClose,
   onSelectProject,
   onOpenPdf,
-  onOpenRecruiterView,
   onNotify,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
@@ -150,7 +145,7 @@ export function CommandPalette({
       title: project.id === 'pid-line-follower' ? 'Line Following Robot' : project.title,
       subtitle: `${project.subtitle} · ${project.year}`,
       keywords: `${project.title} ${project.subtitle} ${project.tags.join(' ')} ${project.category}`,
-      badge: project.id === 'intellipump-twin' ? 'Live Twin' : 'Case Study',
+      badge: 'Notes',
       icon: 'project',
       action: () => {
         onClose();
@@ -280,11 +275,11 @@ export function CommandPalette({
       .filter((c): c is typeof c & { doc: PdfDocumentPreview } => Boolean(c.doc))
       .map((c) => ({
         id: c.id,
-        group: 'Verified Certificates',
+        group: 'Certificates',
         title: c.title,
         subtitle: c.subtitle,
         keywords: c.keywords,
-        badge: 'Verified',
+        badge: 'PDF',
         icon: 'cert',
         action: () => {
           onClose();
@@ -293,19 +288,6 @@ export function CommandPalette({
       }));
 
     const quickActionItems: CommandEntry[] = [
-      {
-        id: 'act-recruiter-view',
-        group: 'Quick Actions',
-        title: 'Open Recruiter Quick View',
-        subtitle: '60-second executive dossier · resume, flagship builds & verified certs',
-        keywords: 'recruiter quick view dossier hiring brief summary executive cv',
-        badge: 'Dossier',
-        icon: 'brief',
-        action: () => {
-          onClose();
-          onOpenRecruiterView();
-        },
-      },
       {
         id: 'act-resume',
         group: 'Quick Actions',
@@ -358,8 +340,8 @@ export function CommandPalette({
       },
     ];
 
-    return [...quickActionItems, ...sectionItems, ...projectItems, ...certificateItems];
-  }, [onClose, onNotify, onOpenPdf, onOpenRecruiterView, onSelectProject]);
+    return [...sectionItems, ...projectItems, ...certificateItems, ...quickActionItems];
+  }, [onClose, onNotify, onOpenPdf, onSelectProject]);
 
   const filteredCommands = useMemo(() => {
     const trimmed = query.trim().toLowerCase();

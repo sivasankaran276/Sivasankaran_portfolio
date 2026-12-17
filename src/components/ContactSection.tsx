@@ -12,7 +12,7 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
-import { AVAILABILITY_STATUS, SITE_META } from '../data/portfolio';
+import { SITE_META } from '../data/portfolio';
 
 const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 const WEB3FORMS_ACCESS_KEY = '05ec58f8-6413-49ec-ba52-838aa1825403';
@@ -177,23 +177,12 @@ export function ContactSection() {
             {/* Left Column: Direct Details with One-Click Copy */}
             <div className="flex flex-col justify-between border-b border-[#E5E7EB] bg-[#FAFAFA] p-6 sm:p-8 lg:col-span-5 lg:border-r lg:border-b-0 lg:p-10">
               <div>
-                {/* Quiet Availability Status Pill */}
-                <div className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3 py-1.5 shadow-2xs">
-                  <span className="relative flex h-2 w-2 shrink-0">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                  </span>
-                  <span className="font-mono text-[10.5px] leading-snug font-medium text-[#374151]">
-                    {AVAILABILITY_STATUS}
-                  </span>
-                </div>
-
                 <h3 className="text-2xl font-extrabold tracking-[-0.03em] text-[#111111]">
-                  Let&apos;s build something meaningful.
+                  Get in touch.
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">
-                  Open to embedded systems, instrumentation, RF, digital twin, and ROS 2 robotics
-                  internships, research collaborations, and engineering roles.
+                  Feel free to reach out regarding embedded systems, instrumentation, RF, or
+                  robotics projects and internships.
                 </p>
 
                 <div className="mt-8 space-y-3">
