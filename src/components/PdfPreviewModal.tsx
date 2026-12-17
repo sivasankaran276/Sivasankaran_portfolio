@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Download, ExternalLink, FileText, Image as ImageIcon, X } from 'lucide-react';
+import { ExternalLink, FileText, Image as ImageIcon, X } from 'lucide-react';
 
 export interface PdfDocumentPreview {
   title: string;
@@ -90,16 +90,6 @@ export function PdfPreviewModal({ document: pdfDoc, onClose }: PdfPreviewModalPr
               </div>
 
               <div className="flex items-center gap-2">
-                <motion.a
-                  href={pdfDoc.url}
-                  download
-                  whileTap={{ scale: 0.95 }}
-                  transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#4B5563] transition-colors hover:border-[#111111] hover:text-[#111111]"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Download</span>
-                </motion.a>
                 <motion.a
                   href={pdfDoc.url}
                   target="_blank"
