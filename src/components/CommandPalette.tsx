@@ -8,6 +8,7 @@ import {
   Download,
   ExternalLink,
   FileCheck2,
+  FileText,
   Search,
   Terminal,
   X,
@@ -15,7 +16,7 @@ import {
 import { CREDENTIALS, EXPERIENCES, PROJECTS, SITE_META, type ProjectItem } from '../data/portfolio';
 import type { PdfDocumentPreview } from './PdfPreviewModal';
 
-type CommandGroup = 'Sections' | 'Projects' | 'Verified Certificates' | 'Quick Actions';
+type CommandGroup = 'Quick Actions' | 'Sections' | 'Projects' | 'Verified Certificates';
 
 interface CommandEntry {
   id: string;
@@ -24,7 +25,7 @@ interface CommandEntry {
   subtitle: string;
   keywords: string;
   badge?: string;
-  icon: 'section' | 'project' | 'cert' | 'download' | 'copy' | 'external';
+  icon: 'brief' | 'section' | 'project' | 'cert' | 'download' | 'copy' | 'external';
   action: () => void;
 }
 
@@ -33,19 +34,22 @@ interface CommandPaletteProps {
   onClose: () => void;
   onSelectProject: (project: ProjectItem) => void;
   onOpenPdf: (doc: PdfDocumentPreview) => void;
+  onOpenRecruiterView: () => void;
   onNotify: (message: string) => void;
 }
 
 const GROUP_ORDER: CommandGroup[] = [
+  'Quick Actions',
   'Sections',
   'Projects',
   'Verified Certificates',
-  'Quick Actions',
 ];
 
 function CommandIcon({ type, active }: { type: CommandEntry['icon']; active: boolean }) {
   const base = active ? 'text-[#C26D3A]' : 'text-[#6B7280]';
   switch (type) {
+    case 'brief':
+      return <FileText className={`h-4 w-4 ${base}`} />;
     case 'section':
       return <Compass className={`h-4 w-4 ${base}`} />;
     case 'project':
@@ -68,6 +72,7 @@ export function CommandPalette({
   onClose,
   onSelectProject,
   onOpenPdf,
+  onOpenRecruiterView,
   onNotify,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
@@ -289,6 +294,19 @@ export function CommandPalette({
 
     const quickActionItems: CommandEntry[] = [
       {
+        id: 'act-recruiter-view',
+        group: 'Quick Actions',
+        title: 'Open Recruiter Quick View',
+        subtitle: '60-second executive dossier · resume, flagship builds & verified certs',
+        keywords: 'recruiter quick view dossier hiring brief summary executive cv',
+        badge: 'Dossier',
+        icon: 'brief',
+        action: () => {
+          onClose();
+          onOpenRecruiterView();
+        },
+      },
+      {
         id: 'act-resume',
         group: 'Quick Actions',
         title: 'Download Resume PDF',
@@ -340,8 +358,8 @@ export function CommandPalette({
       },
     ];
 
-    return [...sectionItems, ...projectItems, ...certificateItems, ...quickActionItems];
-  }, [onClose, onNotify, onOpenPdf, onSelectProject]);
+    return [...quickActionItems, ...sectionItems, ...projectItems, ...certificateItems];
+  }, [onClose, onNotify, onOpenPdf, onOpenRecruiterView, onSelectProject]);
 
   const filteredCommands = useMemo(() => {
     const trimmed = query.trim().toLowerCase();

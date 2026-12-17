@@ -25,6 +25,7 @@ function CategoryIcon({ category }: { category: CredentialCategory }) {
 
 export function AchievementsSection({ onOpenPdf, highlightedId }: AchievementsSectionProps) {
   const [activeFilter, setActiveFilter] = useState<FilterTab>('All');
+  const [hoveredCredId, setHoveredCredId] = useState<string | null>(null);
 
   // Ensure a deep-linked credential from the proof strip is always visible
   useEffect(() => {
@@ -100,6 +101,7 @@ export function AchievementsSection({ onOpenPdf, highlightedId }: AchievementsSe
             {filteredCredentials.map((cred) => {
               const anchorId = `cert-${cred.id}`;
               const isFocused = highlightedId === anchorId;
+              const isDimmed = hoveredCredId !== null && hoveredCredId !== cred.id;
 
               return (
                 <motion.article
@@ -110,66 +112,74 @@ export function AchievementsSection({ onOpenPdf, highlightedId }: AchievementsSe
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.97 }}
                   transition={{ duration: 0.24 }}
-                  className={`group flex scroll-mt-24 flex-col justify-between rounded-xl border p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D1D5DB] hover:bg-white hover:shadow-md hover:shadow-black/[0.04] ${
-                    isFocused
-                      ? 'border-[#C26D3A] bg-white ring-2 ring-[#C26D3A]/20'
-                      : 'border-[#E5E7EB] bg-[#FAFAFA]'
-                  }`}
+                  className="scroll-mt-24"
                 >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 font-mono text-[11px] font-medium text-[#4B5563]">
-                      <CategoryIcon category={cred.category} />
-                      <span>{cred.badge ?? cred.category}</span>
-                    </span>
-                    {cred.date && (
-                      <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[10px] text-[#6B7280] ring-1 ring-[#ECEEEF]">
-                        {cred.date}
-                      </span>
-                    )}
-                  </div>
+                  <div
+                    onMouseEnter={() => setHoveredCredId(cred.id)}
+                    onMouseLeave={() =>
+                      setHoveredCredId((current) => (current === cred.id ? null : current))
+                    }
+                    className={`group flex h-full flex-col justify-between rounded-xl border p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#111111] hover:bg-white hover:shadow-md hover:shadow-black/[0.05] ${
+                      isFocused
+                        ? 'border-[#C26D3A] bg-white ring-2 ring-[#C26D3A]/20'
+                        : 'border-[#E5E7EB] bg-[#FAFAFA]'
+                    } ${isDimmed ? 'md:opacity-[0.58]' : 'opacity-100'}`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-2 font-mono text-[11px] font-medium text-[#4B5563]">
+                          <CategoryIcon category={cred.category} />
+                          <span>{cred.badge ?? cred.category}</span>
+                        </span>
+                        {cred.date && (
+                          <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[10px] text-[#6B7280] ring-1 ring-[#ECEEEF]">
+                            {cred.date}
+                          </span>
+                        )}
+                      </div>
 
-                  <h3 className="mt-3.5 text-[15px] font-bold leading-snug tracking-[-0.01em] text-[#111111]">
-                    {cred.title}
-                  </h3>
-                  <p className="mt-1 text-xs font-medium text-[#4B5563]">{cred.issuer}</p>
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#6B7280]">
-                    {cred.description}
-                  </p>
-                </div>
+                      <h3 className="mt-3.5 text-[15px] font-bold leading-snug tracking-[-0.01em] text-[#111111]">
+                        {cred.title}
+                      </h3>
+                      <p className="mt-1 text-xs font-medium text-[#4B5563]">{cred.issuer}</p>
+                      <p className="mt-2.5 text-xs leading-relaxed text-[#6B7280]">
+                        {cred.description}
+                      </p>
+                    </div>
 
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEEEF] pt-3.5">
-                  {cred.credentialId ? (
-                    <span className="truncate font-mono text-[10px] text-[#6B7280]">
-                      ID: {cred.credentialId}
-                    </span>
-                  ) : (
-                    <span className="font-mono text-[10px] text-[#9CA3AF]">{cred.category}</span>
-                  )}
-
-                  {cred.certificateUrl && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onOpenPdf({
-                          title: cred.title,
-                          url: cred.certificateUrl!,
-                          subtitle: cred.issuer,
-                          credentialId: cred.credentialId,
-                        })
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-xs font-semibold text-[#0F766E] transition-all duration-200 hover:border-[#E5E7EB] hover:bg-[#F7F7F7] hover:text-[#111111]"
-                    >
-                      {/\.(jpe?g|png|webp)$/i.test(cred.certificateUrl) ? (
-                        <ImageIcon className="h-3.5 w-3.5" />
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEEEF] pt-3.5">
+                      {cred.credentialId ? (
+                        <span className="truncate font-mono text-[10px] text-[#6B7280]">
+                          ID: {cred.credentialId}
+                        </span>
                       ) : (
-                        <FileText className="h-3.5 w-3.5" />
+                        <span className="font-mono text-[10px] text-[#9CA3AF]">{cred.category}</span>
                       )}
-                      <span>View Certificate</span>
-                    </button>
-                  )}
-                </div>
-              </motion.article>
+
+                      {cred.certificateUrl && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenPdf({
+                              title: cred.title,
+                              url: cred.certificateUrl!,
+                              subtitle: cred.issuer,
+                              credentialId: cred.credentialId,
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-xs font-semibold text-[#0F766E] transition-all duration-200 hover:border-[#E5E7EB] hover:bg-[#F7F7F7] hover:text-[#111111]"
+                        >
+                          {/\.(jpe?g|png|webp)$/i.test(cred.certificateUrl) ? (
+                            <ImageIcon className="h-3.5 w-3.5" />
+                          ) : (
+                            <FileText className="h-3.5 w-3.5" />
+                          )}
+                          <span>View Certificate</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </motion.article>
               );
             })}
           </AnimatePresence>

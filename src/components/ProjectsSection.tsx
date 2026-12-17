@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '../data/portfolio';
+import { SpotlightCard } from './SpotlightCard';
 
 interface ProjectsSectionProps {
   onSelectProject: (project: ProjectItem) => void;
@@ -303,10 +304,16 @@ function ProjectCard({
   project,
   onSelect,
   horizontal = false,
+  isDimmed = false,
+  onHoverStart,
+  onHoverEnd,
 }: {
   project: ProjectItem;
   onSelect: (project: ProjectItem) => void;
   horizontal?: boolean;
+  isDimmed?: boolean;
+  onHoverStart?: () => void;
+  onHoverEnd?: () => void;
 }) {
   const accentColor =
     project.category === 'hardware'
@@ -316,84 +323,97 @@ function ProjectCard({
         : 'text-[#111111]';
 
   return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
-      onClick={() => onSelect(project)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelect(project);
-        }
-      }}
-      className={`group flex cursor-pointer overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D1D5DB] hover:shadow-xl hover:shadow-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#111111]/20 ${
-        horizontal ? 'flex-col md:flex-row' : 'flex-col'
+    <div
+      onMouseEnter={onHoverStart}
+      onMouseLeave={onHoverEnd}
+      className={`h-full transition-opacity duration-300 ${
+        isDimmed ? 'md:opacity-[0.58]' : 'opacity-100'
       }`}
     >
-      {/* Bespoke 16:10 Technical Visual Banner */}
-      <div
-        className={`relative overflow-hidden bg-[#FAFAFA] ${
-          horizontal
-            ? 'aspect-[16/10] w-full shrink-0 border-b border-[#E5E7EB] md:aspect-auto md:w-[44%] md:border-r md:border-b-0'
-            : 'aspect-[16/10] w-full border-b border-[#E5E7EB]'
-        }`}
+      <motion.article
+        layout
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.4, ease: 'easeOut' }}
+        className="h-full"
       >
-        <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.02]">
-          <ProjectVisualBanner type={project.diagramType} />
-        </div>
-        <span className="absolute top-3 right-3 rounded-md border border-[#E5E7EB] bg-white/95 px-2 py-0.5 font-mono text-[10px] font-medium tracking-wider text-[#4B5563] shadow-2xs">
-          {project.year}
-        </span>
-      </div>
-
-      {/* Card Body */}
-      <div className={`flex flex-1 flex-col justify-between ${horizontal ? 'p-6 sm:p-8' : 'p-6'}`}>
-        <div>
-          <p className={`font-mono text-[11px] font-medium tracking-wide ${accentColor}`}>
-            {project.subtitle}
-          </p>
-          <h3 className="mt-1.5 text-xl font-bold tracking-[-0.02em] text-[#111111]">
-            {project.title}
-          </h3>
-          <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">{project.summary}</p>
-        </div>
-
-        <div className="mt-6 space-y-4">
-          {/* Monospace Tech Stack Pills */}
-          <div className="flex flex-wrap gap-1.5">
-            {project.tags.slice(0, 4).map((tag) => (
-              <span
-                key={tag}
-                className="rounded-md border border-[#ECEEEF] bg-[#F7F7F7] px-2.5 py-0.5 font-mono text-[11px] text-[#4B5563]"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          {/* Editorial Action Footer */}
-          <div className="flex items-center justify-between border-t border-[#F0F1F3] pt-4">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#111111]">
-              <span>View Case Study</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#C26D3A] transition-transform duration-200 group-hover:translate-x-1" />
-            </span>
-            <span className="font-mono text-[10px] tracking-wider text-[#9CA3AF] uppercase">
-              {project.category}
+        <SpotlightCard
+          onClick={() => onSelect(project)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onSelect(project);
+            }
+          }}
+          className={`group flex h-full cursor-pointer rounded-xl border border-[#E5E7EB] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#111111] hover:shadow-xl hover:shadow-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#111111]/20 ${
+            horizontal ? 'flex-col md:flex-row' : 'flex-col'
+          }`}
+        >
+          {/* Bespoke 16:10 Technical Visual Banner */}
+          <div
+            className={`relative overflow-hidden bg-[#FAFAFA] ${
+              horizontal
+                ? 'aspect-[16/10] w-full shrink-0 border-b border-[#E5E7EB] md:aspect-auto md:w-[44%] md:border-r md:border-b-0'
+                : 'aspect-[16/10] w-full border-b border-[#E5E7EB]'
+            }`}
+          >
+            <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.02]">
+              <ProjectVisualBanner type={project.diagramType} />
+            </div>
+            <span className="absolute top-3 right-3 rounded-md border border-[#E5E7EB] bg-white/95 px-2 py-0.5 font-mono text-[10px] font-medium tracking-wider text-[#4B5563] shadow-2xs">
+              {project.year}
             </span>
           </div>
-        </div>
-      </div>
-    </motion.article>
+
+          {/* Card Body */}
+          <div className={`flex flex-1 flex-col justify-between ${horizontal ? 'p-6 sm:p-8' : 'p-6'}`}>
+            <div>
+              <p className={`font-mono text-[11px] font-medium tracking-wide ${accentColor}`}>
+                {project.subtitle}
+              </p>
+              <h3 className="mt-1.5 text-xl font-bold tracking-[-0.02em] text-[#111111]">
+                {project.title}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">{project.summary}</p>
+            </div>
+
+            <div className="mt-6 space-y-4">
+              {/* Monospace Tech Stack Pills */}
+              <div className="flex flex-wrap gap-1.5">
+                {project.tags.slice(0, 4).map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-md border border-[#ECEEEF] bg-[#F7F7F7] px-2.5 py-0.5 font-mono text-[11px] text-[#4B5563]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              {/* Editorial Action Footer */}
+              <div className="flex items-center justify-between border-t border-[#F0F1F3] pt-4">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#111111]">
+                  <span>View Case Study</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#C26D3A] transition-transform duration-200 group-hover:translate-x-1" />
+                </span>
+                <span className="font-mono text-[10px] tracking-wider text-[#9CA3AF] uppercase">
+                  {project.category}
+                </span>
+              </div>
+            </div>
+          </div>
+        </SpotlightCard>
+      </motion.article>
+    </div>
   );
 }
 
 export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
   const [showArchive, setShowArchive] = useState(false);
+  const [hoveredProjectId, setHoveredProjectId] = useState<string | null>(null);
 
   const featuredProjects = PROJECTS.filter((p) => p.featured);
   const archiveProjects = PROJECTS.filter((p) => !p.featured);
@@ -411,7 +431,16 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
         {/* 3 Featured Cards */}
         <div className="grid grid-cols-1 gap-7 md:grid-cols-3">
           {featuredProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} onSelect={onSelectProject} />
+            <ProjectCard
+              key={project.id}
+              project={project}
+              onSelect={onSelectProject}
+              isDimmed={hoveredProjectId !== null && hoveredProjectId !== project.id}
+              onHoverStart={() => setHoveredProjectId(project.id)}
+              onHoverEnd={() =>
+                setHoveredProjectId((current) => (current === project.id ? null : current))
+              }
+            />
           ))}
         </div>
 
@@ -433,6 +462,15 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                         project={archiveProjects[0]}
                         onSelect={onSelectProject}
                         horizontal
+                        isDimmed={
+                          hoveredProjectId !== null && hoveredProjectId !== archiveProjects[0].id
+                        }
+                        onHoverStart={() => setHoveredProjectId(archiveProjects[0].id)}
+                        onHoverEnd={() =>
+                          setHoveredProjectId((current) =>
+                            current === archiveProjects[0].id ? null : current
+                          )
+                        }
                       />
                     </div>
                   ) : (
@@ -442,6 +480,13 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                           key={project.id}
                           project={project}
                           onSelect={onSelectProject}
+                          isDimmed={hoveredProjectId !== null && hoveredProjectId !== project.id}
+                          onHoverStart={() => setHoveredProjectId(project.id)}
+                          onHoverEnd={() =>
+                            setHoveredProjectId((current) =>
+                              current === project.id ? null : current
+                            )
+                          }
                         />
                       ))}
                     </div>

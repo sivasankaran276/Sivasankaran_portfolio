@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Cpu, FileSpreadsheet, Layers, Terminal, X } from 'lucide-react';
 import type { ProjectItem } from '../data/portfolio';
 import { IntelliPumpSimulator } from './IntelliPumpSimulator';
+import { NitiVahanSimulator } from './NitiVahanSimulator';
 
 interface ProjectModalProps {
   project: ProjectItem | null;
@@ -78,6 +79,9 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             <div className="overflow-y-auto">
               {/* Interactive Digital Twin Simulator for IntelliPump Twin */}
               {project.id === 'intellipump-twin' && <IntelliPumpSimulator />}
+
+              {/* Interactive RViz / Nav2 Path-Planner for e-Yantra Niti Vahan */}
+              {project.id === 'eyantra-niti-vahan' && <NitiVahanSimulator />}
 
               {/* Structured 4-Section Editorial Case Study */}
               <div className="space-y-7 px-5 py-6 sm:px-6">

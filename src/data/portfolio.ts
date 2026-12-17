@@ -45,6 +45,31 @@ export interface SkillGroup {
   skills: string[];
 }
 
+export type WorkbenchTabId = 'physical' | 'simulation';
+
+export interface WorkbenchTraceLink {
+  label: string;
+  kind: 'project' | 'experience' | 'certificate';
+  targetId: string;
+}
+
+export interface WorkbenchToolItem {
+  id: string;
+  name: string;
+  tab: WorkbenchTabId;
+  role: string;
+  traces: WorkbenchTraceLink[];
+}
+
+export interface GitHubFallbackRepo {
+  name: string;
+  html_url: string;
+  description: string;
+  language: string | null;
+  pushed_at: string;
+  stargazers_count: number;
+}
+
 export interface ExperienceItem {
   id: string;
   organization: string;
@@ -356,28 +381,212 @@ export const SKILL_GROUPS: SkillGroup[] = [
   },
 ];
 
+export const WORKBENCH_TOOLS: WorkbenchToolItem[] = [
+  // Physical Bench
+  {
+    id: 'esp32',
+    name: 'ESP32-WROOM-32',
+    tab: 'physical',
+    role: 'Edge Wi-Fi MCU for multi-sensor telemetry & IoT acquisition',
+    traces: [
+      { label: 'IntelliPump Twin', kind: 'project', targetId: 'intellipump-twin' },
+      { label: 'VIT Vellore · ESP32 IoT Workshop', kind: 'certificate', targetId: 'cert-vit-esp32-workshop' },
+    ],
+  },
+  {
+    id: 'stm32',
+    name: 'STM32 Nucleo-F446RE',
+    tab: 'physical',
+    role: 'ARM Cortex-M4 peripheral interfacing, timers & UAV avionics prototyping',
+    traces: [
+      { label: 'NITTTR Chennai · UAV Electronics', kind: 'experience', targetId: 'exp-nitttr-2025' },
+    ],
+  },
+  {
+    id: 'arduino',
+    name: 'Arduino Uno R3',
+    tab: 'physical',
+    role: 'Deterministic closed-loop PWM motor control & rapid sensor bring-up',
+    traces: [
+      { label: 'Line Following Robot with PID Control', kind: 'project', targetId: 'pid-line-follower' },
+    ],
+  },
+  {
+    id: 'mpu-ds18',
+    name: 'MPU6050 / DS18B20',
+    tab: 'physical',
+    role: '6-axis I2C vibration/IMU sensing & 1-Wire thermal state monitoring',
+    traces: [
+      { label: 'IntelliPump Twin', kind: 'project', targetId: 'intellipump-twin' },
+      { label: 'NITTTR Chennai · UAV Sensor Suite', kind: 'experience', targetId: 'exp-nitttr-2025' },
+    ],
+  },
+  {
+    id: 'wcs-zmpt',
+    name: 'WCS1700 / ZMPT101B',
+    tab: 'physical',
+    role: 'Galvanically isolated Hall-effect line current & AC mains voltage sensing',
+    traces: [
+      { label: 'IntelliPump Twin', kind: 'project', targetId: 'intellipump-twin' },
+      { label: 'Eaton Power Quality Internship', kind: 'experience', targetId: 'exp-eaton-2025' },
+    ],
+  },
+  {
+    id: 'pcb-relay',
+    name: 'PCB & Relay Logic',
+    tab: 'physical',
+    role: 'Industrial master relay switching, schematic capture, PCB layout & QA',
+    traces: [
+      { label: 'CSES · Master Relay Logic Design', kind: 'experience', targetId: 'exp-cses-2026' },
+      { label: 'Welcord Components · PCB Assembly', kind: 'experience', targetId: 'exp-welcord-2024' },
+    ],
+  },
+
+  // Simulation & Software
+  {
+    id: 'cst-studio',
+    name: 'CST Studio Suite',
+    tab: 'simulation',
+    role: '3D EM modeling of microstrip patch antennas, arrays, S11, VSWR & gain',
+    traces: [
+      { label: 'DIAT · DRDO Antenna Internship', kind: 'experience', targetId: 'exp-drdo-diat-2025' },
+    ],
+  },
+  {
+    id: 'ros2',
+    name: 'ROS 2 (Humble / Jazzy)',
+    tab: 'simulation',
+    role: 'Distributed pub/sub robotics nodes, TF2 transforms & autonomous navigation',
+    traces: [
+      { label: 'e-Yantra Niti Vahan', kind: 'project', targetId: 'eyantra-niti-vahan' },
+    ],
+  },
+  {
+    id: 'gazebo-rviz',
+    name: 'Gazebo & RViz',
+    tab: 'simulation',
+    role: 'Physics-accurate URDF/Xacro simulation, virtual LiDAR & Nav2 costmaps',
+    traces: [
+      { label: 'e-Yantra Niti Vahan', kind: 'project', targetId: 'eyantra-niti-vahan' },
+    ],
+  },
+  {
+    id: 'coppeliasim',
+    name: 'CoppeliaSim',
+    tab: 'simulation',
+    role: 'Kinematic robotics prototyping, sensor placement & motion validation',
+    traces: [
+      { label: 'e-Yantra Niti Vahan', kind: 'project', targetId: 'eyantra-niti-vahan' },
+      { label: 'NITTTR Chennai · UAV Systems', kind: 'experience', targetId: 'exp-nitttr-2025' },
+    ],
+  },
+  {
+    id: 'labview',
+    name: 'LabVIEW',
+    tab: 'simulation',
+    role: 'Virtual instrumentation VIs, synchronized DAQ & threshold anomaly alerts',
+    traces: [
+      { label: 'TriSync', kind: 'project', targetId: 'trisync' },
+    ],
+  },
+  {
+    id: 'verilog-vhdl',
+    name: 'Verilog / VHDL',
+    tab: 'simulation',
+    role: 'RTL digital logic design, testbench simulation & hardware control states',
+    traces: [
+      { label: 'CSES · Control & Switching Logic', kind: 'experience', targetId: 'exp-cses-2026' },
+      { label: 'Welcord · Hardware Verification', kind: 'experience', targetId: 'exp-welcord-2024' },
+    ],
+  },
+  {
+    id: 'c-cpp',
+    name: 'C / C++',
+    tab: 'simulation',
+    role: 'Low-latency embedded firmware, discrete PID loops & register-level drivers',
+    traces: [
+      { label: 'IntelliPump Twin', kind: 'project', targetId: 'intellipump-twin' },
+      { label: 'Line Following Robot with PID Control', kind: 'project', targetId: 'pid-line-follower' },
+    ],
+  },
+  {
+    id: 'python-fastapi',
+    name: 'Python & FastAPI',
+    tab: 'simulation',
+    role: 'Real-time telemetry ingestion APIs, signal analytics & ROS 2 control nodes',
+    traces: [
+      { label: 'IntelliPump Twin', kind: 'project', targetId: 'intellipump-twin' },
+      { label: 'e-Yantra Niti Vahan', kind: 'project', targetId: 'eyantra-niti-vahan' },
+    ],
+  },
+];
+
+export const GITHUB_PULSE_FALLBACK: {
+  username: string;
+  profileUrl: string;
+  publicRepos: number;
+  followers: number;
+  topLanguages: string[];
+  repos: GitHubFallbackRepo[];
+} = {
+  username: 'sivasankaran276',
+  profileUrl: 'https://github.com/sivasankaran276',
+  publicRepos: 8,
+  followers: 6,
+  topLanguages: ['Python', 'C++', 'TypeScript'],
+  repos: [
+    {
+      name: 'intellipump-twin',
+      html_url: 'https://github.com/sivasankaran276',
+      description: 'ESP32 multi-sensor acquisition & Python digital-twin diagnostics for a 230 V AC pump.',
+      language: 'Python',
+      pushed_at: '2026-04-12T10:00:00Z',
+      stargazers_count: 2,
+    },
+    {
+      name: 'eyantra-niti-vahan-ros2',
+      html_url: 'https://github.com/sivasankaran276',
+      description: 'ROS 2 autonomous navigation nodes, URDF modeling, Gazebo & RViz simulation stack.',
+      language: 'C++',
+      pushed_at: '2025-11-18T10:00:00Z',
+      stargazers_count: 1,
+    },
+    {
+      name: 'pid-line-follower-firmware',
+      html_url: 'https://github.com/sivasankaran276',
+      description: 'Closed-loop IR array tracking and differential PWM motor control in embedded C.',
+      language: 'C',
+      pushed_at: '2025-05-04T10:00:00Z',
+      stargazers_count: 1,
+    },
+  ],
+};
+
 export const ABOUT_CONTENT = {
   candidImage: '/images/about-candid.jpeg',
   headline: 'Engineering across circuits, sensors, and intelligent software.',
   bio: [
     'I am an Electronics & Instrumentation Engineering undergraduate at Puducherry Technological University, equally comfortable probing a PCB with a multimeter and simulating autonomous robots in ROS 2.',
-    'From microstrip patch antenna design at DIAT (DRDO) and UAV electronics at NITTTR Chennai to industrial power systems at Eaton and real-time pump digital twins, I focus on systems where physical measurement meets software intelligence.',
+    'From microstrip patch antenna design at DIAT (DRDO) and UAV electronics at NITTTR Chennai to power-quality benches at Eaton and relay-logic PCBs at CSES, I build systems where physical measurement meets software intelligence.',
+    'Today I focus on embedded instrumentation, industrial digital twins, and closed-loop robotics that bridge lab prototypes to reliable field deployment.',
   ],
   education: {
     degree: 'B.Tech in Electronics & Instrumentation Engineering',
+    shortProgram: "B.Tech EIE ('23–'27)",
     institution: 'Puducherry Technological University',
     period: 'Nov 2023 – May 2027',
     cgpa: '8.04 / 10',
+    backlogs: '0 Backlogs',
   },
   researchInterests: ['Embedded Systems', 'Instrumentation', 'Robotics'],
   beyondEngineering: [
     {
       title: "JIGYASA '26 Design Team",
-      detail: 'Contributed visual and event design for the Department of EIE technical symposium at PTU.',
+      detail: 'Visual and event design for the Dept. of EIE technical symposium at PTU.',
     },
     {
       title: 'Voluntary Blood Donor — JIPMER',
-      detail: 'Active voluntary blood donor supporting the JIPMER Blood Centre, Puducherry.',
+      detail: 'Active voluntary donor supporting the JIPMER Blood Centre, Puducherry.',
     },
   ],
 };

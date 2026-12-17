@@ -1,7 +1,9 @@
-import { motion } from 'framer-motion';
-import { Calendar, FileText, MapPin, User } from 'lucide-react';
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Calendar, ChevronUp, FileText, MapPin, Radio, User } from 'lucide-react';
 import { EXPERIENCES } from '../data/portfolio';
 import type { PdfDocumentPreview } from './PdfPreviewModal';
+import { RfAntennaPlotter } from './RfAntennaPlotter';
 
 interface ExperienceTimelineProps {
   onOpenPdf: (doc: PdfDocumentPreview) => void;
@@ -9,6 +11,9 @@ interface ExperienceTimelineProps {
 }
 
 export function ExperienceTimeline({ onOpenPdf, highlightedId }: ExperienceTimelineProps) {
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [showRfSim, setShowRfSim] = useState(false);
+
   return (
     <section id="experience" className="border-b border-[#E5E7EB] bg-[#F7F7F7] py-20 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
@@ -32,34 +37,44 @@ export function ExperienceTimeline({ onOpenPdf, highlightedId }: ExperienceTimel
               const isLatest = idx === 0;
               const anchorId = `exp-${item.id}`;
               const isFocused = highlightedId === anchorId;
+              const isDimmed = hoveredId !== null && hoveredId !== item.id;
 
               return (
-                <motion.article
+                <div
                   key={item.id}
-                  id={anchorId}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.4, delay: idx * 0.05 }}
-                  className="group relative scroll-mt-24"
+                  onMouseEnter={() => setHoveredId(item.id)}
+                  onMouseLeave={() =>
+                    setHoveredId((current) => (current === item.id ? null : current))
+                  }
+                  className={`transition-opacity duration-300 ${
+                    isDimmed ? 'md:opacity-[0.58]' : 'opacity-100'
+                  }`}
                 >
-                  {/* Timeline Node: Latest role highlighted in copper */}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute top-7 -left-[26px] h-3.5 w-3.5 rounded-full border-2 transition-all duration-200 sm:-left-[38px] ${
-                      isLatest || isFocused
-                        ? 'border-[#C26D3A] bg-[#C26D3A] ring-4 ring-[#C26D3A]/15'
-                        : 'border-[#9CA3AF] bg-white group-hover:border-[#111111] group-hover:bg-[#111111]'
-                    }`}
-                  />
-
-                  <div
-                    className={`rounded-xl border bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-300 hover:border-[#D1D5DB] hover:shadow-lg hover:shadow-black/[0.04] sm:p-7 ${
-                      isFocused
-                        ? 'border-[#C26D3A] ring-2 ring-[#C26D3A]/20'
-                        : 'border-[#E5E7EB]'
-                    }`}
+                  <motion.article
+                    id={anchorId}
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.4, delay: idx * 0.05 }}
+                    className="group relative scroll-mt-24"
                   >
+                    {/* Timeline Node: Latest role highlighted in copper */}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute top-7 -left-[26px] h-3.5 w-3.5 rounded-full border-2 transition-all duration-200 sm:-left-[38px] ${
+                        isLatest || isFocused
+                          ? 'border-[#C26D3A] bg-[#C26D3A] ring-4 ring-[#C26D3A]/15'
+                          : 'border-[#9CA3AF] bg-white group-hover:border-[#111111] group-hover:bg-[#111111]'
+                      }`}
+                    />
+
+                    <div
+                      className={`rounded-xl border bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-300 hover:border-[#111111] hover:shadow-lg hover:shadow-black/[0.05] sm:p-7 ${
+                        isFocused
+                          ? 'border-[#C26D3A] ring-2 ring-[#C26D3A]/20'
+                          : 'border-[#E5E7EB]'
+                      }`}
+                    >
                     {/* Top Row: Role & Org + Date Pill */}
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                       <div>
@@ -122,24 +137,69 @@ export function ExperienceTimeline({ onOpenPdf, highlightedId }: ExperienceTimel
                         )}
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onOpenPdf({
-                            title: item.certificateTitle,
-                            url: item.certificateUrl,
-                            subtitle: `${item.organization} · ${item.period}`,
-                            credentialId: item.credentialId,
-                          })
-                        }
-                        className="inline-flex items-center gap-2 rounded-lg border border-[#D1D5DB] bg-white px-4 py-2 text-xs font-semibold text-[#111111] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#111111] hover:bg-[#111111] hover:text-white"
-                      >
-                        <FileText className="h-3.5 w-3.5 text-[#C26D3A]" />
-                        <span>View Certificate</span>
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {item.id === 'drdo-diat-2025' && (
+                          <button
+                            type="button"
+                            onClick={() => setShowRfSim((prev) => !prev)}
+                            aria-expanded={showRfSim}
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold shadow-2xs transition-all duration-200 hover:-translate-y-0.5 ${
+                              showRfSim
+                                ? 'border-[#111111] bg-[#111111] text-white'
+                                : 'border-[#0F766E]/35 bg-[#0F766E]/6 text-[#0F766E] hover:border-[#0F766E] hover:bg-[#0F766E] hover:text-white'
+                            }`}
+                          >
+                            {showRfSim ? (
+                              <>
+                                <ChevronUp className="h-3.5 w-3.5" />
+                                <span>Hide Simulation</span>
+                              </>
+                            ) : (
+                              <>
+                                <Radio className="h-3.5 w-3.5" />
+                                <span>Inspect RF Simulation ↗</span>
+                              </>
+                            )}
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenPdf({
+                              title: item.certificateTitle,
+                              url: item.certificateUrl,
+                              subtitle: `${item.organization} · ${item.period}`,
+                              credentialId: item.credentialId,
+                            })
+                          }
+                          className="inline-flex items-center gap-2 rounded-lg border border-[#D1D5DB] bg-white px-4 py-2 text-xs font-semibold text-[#111111] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+                        >
+                          <FileText className="h-3.5 w-3.5 text-[#C26D3A]" />
+                          <span>View Certificate</span>
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </motion.article>
+
+                    {/* Collapsible Interactive RF Simulation for DIAT · DRDO */}
+                    {item.id === 'drdo-diat-2025' && (
+                      <AnimatePresence initial={false}>
+                        {showRfSim && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden"
+                          >
+                            <RfAntennaPlotter />
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    )}
+                    </div>
+                  </motion.article>
+                </div>
               );
             })}
           </div>
