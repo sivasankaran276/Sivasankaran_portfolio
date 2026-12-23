@@ -355,9 +355,21 @@ function ProjectCard({
       {/* Card Body */}
       <div className={`flex flex-1 flex-col justify-between ${horizontal ? 'p-6 sm:p-8' : 'p-6'}`}>
         <div>
-          <p className="font-mono text-[11px] font-medium tracking-wide text-[#0F766E]">
-            {project.subtitle}
-          </p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <p className="font-mono text-[11px] font-medium tracking-wide text-[#0F766E]">
+              {project.subtitle}
+            </p>
+            {project.verificationStage && (
+              <>
+                <span className="text-[#CBD5E1]" aria-hidden="true">
+                  ·
+                </span>
+                <span className="font-mono text-[11px] text-[#64748B]">
+                  {project.verificationStage}
+                </span>
+              </>
+            )}
+          </div>
           <h3 className="mt-1.5 text-lg font-bold tracking-[-0.02em] text-[#111111]">
             {project.title}
           </h3>

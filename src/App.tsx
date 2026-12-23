@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
 import type { ProjectItem } from './data/portfolio';
 import { Navbar } from './components/Navbar';
@@ -51,7 +51,8 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white text-[#222222]">
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-white text-[#222222]">
       <Navbar />
 
       <main>
@@ -106,6 +107,7 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+      </div>
+    </MotionConfig>
   );
 }

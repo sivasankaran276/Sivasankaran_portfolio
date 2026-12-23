@@ -15,6 +15,7 @@ export interface ProjectItem {
   category: 'hardware' | 'software' | 'hybrid';
   featured: boolean;
   year: string;
+  verificationStage?: string;
   summary: string;
   diagramType: 'pump' | 'trisync' | 'eyantra' | 'pid';
   tags: string[];
@@ -112,6 +113,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'hybrid',
     featured: true,
     year: '2026',
+    verificationStage: 'Hardware Prototype',
     summary:
       'Small AC pumps typically run without telemetry until dry-run or bearing faults occur. Instrumented a 230 V AC 1/2 HP pump using an ESP32, MPU6050, DS18B20, ZMPT101B, and WCS1700 wired to a Python dashboard to surface vibration, thermal, and current anomalies early.',
     diagramType: 'pump',
@@ -149,6 +151,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'software',
     featured: true,
     year: '2025',
+    verificationStage: 'LabVIEW DAQ',
     summary:
       'Multi-channel lab measurements often suffer from channel drift and manual fault checking. Built a LabVIEW virtual instrument with decoupled DAQ, filtering, and threshold loops to plot synchronized waveforms and log out-of-range events automatically.',
     diagramType: 'trisync',
@@ -186,6 +189,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'software',
     featured: true,
     year: '2025',
+    verificationStage: 'ROS 2 Simulation',
     summary:
       'Navigation stacks need repeatable testing before hardware transfer. Modeled a differential-drive robot in URDF/Xacro and built ROS 2 Python nodes in Gazebo and RViz to validate LiDAR obstacle avoidance and path planning in simulation.',
     diagramType: 'eyantra',
@@ -223,6 +227,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'hardware',
     featured: false,
     year: '2024',
+    verificationStage: 'Embedded Prototype',
     summary:
       'Threshold-based line followers oscillate and lose grip on tight bends. Implemented a discrete PID loop in embedded C reading a weighted IR reflectance array to drive differential PWM motors cleanly through sharp curves.',
     diagramType: 'pid',

@@ -56,6 +56,16 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                   </span>
                   <span className="text-[#CBD5E1]">·</span>
                   <span className="font-mono text-xs text-[#64748B]">{project.year}</span>
+                  {project.verificationStage && (
+                    <>
+                      <span className="text-[#CBD5E1]" aria-hidden="true">
+                        ·
+                      </span>
+                      <span className="font-mono text-[11px] text-[#64748B]">
+                        {project.verificationStage}
+                      </span>
+                    </>
+                  )}
                 </div>
                 <h3
                   id="project-modal-title"

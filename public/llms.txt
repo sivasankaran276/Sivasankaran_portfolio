@@ -1,0 +1,33 @@
+# Sivasankaran G
+
+> B.Tech Electronics & Instrumentation Engineering student at Puducherry Technological University (2023–2027) focused on embedded systems, RF & instrumentation, digital twins, and ROS 2 robotics.
+
+## Projects
+
+- **IntelliPump Twin** (2026 · Hardware Prototype): Condition monitoring and digital twin for a 230 V AC, 1/2 HP induction water pump using ESP32, MPU6050, DS18B20, ZMPT101B, WCS1700, and a Python analytics dashboard.
+- **TriSync** (2025 · LabVIEW DAQ): Multi-channel NI LabVIEW virtual instrument with decoupled DAQ, filtering, and threshold comparator loops for synchronized waveform visualization and timestamped event logging.
+- **e-Yantra Niti Vahan** (2025 · ROS 2 Simulation): Differential-drive autonomous ground vehicle modeled in URDF/Xacro with ROS 2 Python nodes in Gazebo and RViz for LiDAR obstacle avoidance and path planning (IIT Bombay e-Yantra).
+- **Line Following Robot with PID Control** (2024 · Embedded Prototype): Closed-loop discrete PID line-following robot in embedded C reading a weighted IR reflectance array to drive differential PWM motors.
+
+## Experience
+
+- **Cornerstone Engineering Solutions (CSES)**, Puducherry — Intern, Master Relay Logic Design (29 Jun 2026 – 05 Jul 2026): Industrial relay logic circuits, schematic capture, and PCB layout.
+- **NITTTR Chennai (Ministry of Education, Govt. of India)**, Chennai — Research Intern, UAV Systems & Electronics (29 Dec 2025 – 09 Jan 2026): Multirotor UAV avionics power distribution, flight controller interfaces, and IMU/GPS/ultrasonic sensor evaluation.
+- **Eaton Power Quality Pvt. Ltd.**, Puducherry — Industrial Intern (22 Dec 2025 – 27 Dec 2025): UPS assembly, functional test benches, electrical safety practices, and production diagnostics.
+- **Defence Institute of Advanced Technology (DIAT), DRDO**, Pune — Research Intern, Microstrip Patch Antenna & Array Design (04 Jun 2025 – 04 Aug 2025): Single-element and 2×2 microstrip patch antenna design and S11, VSWR, gain, and radiation pattern evaluation in CST Studio Suite.
+- **Welcord Components Pvt. Ltd.**, Puducherry — In-Plant Intern (16 Aug 2024 – 30 Aug 2024): PCB assembly lines, component inspection, and functional board testing.
+
+## Technical Stack
+
+- **Embedded & Hardware**: ESP32, STM32, Arduino, Embedded C, PCB Design
+- **Instrumentation & RF**: LabVIEW, CST Studio Suite, Sensors & DAQ, Control Systems, Verilog / VHDL
+- **Robotics & Simulation**: ROS 2, Gazebo, RViz, CoppeliaSim, MATLAB
+- **Software & Tooling**: C / C++, Python, FastAPI, TypeScript / React, Linux & Git
+
+## Links
+
+- [Portfolio](https://sivasankaranportfolio-chi.vercel.app/)
+- [Resume (PDF)](https://sivasankaranportfolio-chi.vercel.app/docs/Sivasankaran_Resume.pdf)
+- [GitHub](https://github.com/sivasankaran276)
+- [LinkedIn](https://www.linkedin.com/in/sivasankaran-g-/)
+- Email: sivasankaran.eie1@gmail.com
