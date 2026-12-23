@@ -316,6 +316,7 @@ function ProjectCard({
 }) {
   return (
     <motion.article
+      id={`project-${project.id}`}
       initial={{ opacity: 0, y: 12 }}
       whileInView={{
         opacity: 1,

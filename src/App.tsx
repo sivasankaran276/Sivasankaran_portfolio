@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { CheckCircle2 } from 'lucide-react';
-import type { ProjectItem } from './data/portfolio';
+import { CREDENTIALS, EXPERIENCES, PROJECTS, type ProjectItem } from './data/portfolio';
 import { Navbar } from './components/Navbar';
 import { HeroSplit } from './components/HeroSplit';
 import { ProjectsSection } from './components/ProjectsSection';
@@ -14,13 +16,104 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { CommandPalette } from './components/CommandPalette';
 
+interface ActiveModalState {
+  project: ProjectItem | null;
+  pdf: PdfDocumentPreview | null;
+}
+
+function resolveDeepLinkFromSearch(search: string): ActiveModalState {
+  const params = new URLSearchParams(search);
+  const projectId = params.get('project');
+  if (projectId) {
+    const foundProject = PROJECTS.find((p) => p.id === projectId) ?? null;
+    if (foundProject) {
+      return { project: foundProject, pdf: null };
+    }
+  }
+
+  const certId = params.get('cert');
+  if (certId) {
+    const foundCred = CREDENTIALS.find((c) => c.id === certId && Boolean(c.certificateUrl));
+    if (foundCred && foundCred.certificateUrl) {
+      return {
+        project: null,
+        pdf: {
+          id: foundCred.id,
+          title: foundCred.title,
+          url: foundCred.certificateUrl,
+          subtitle: foundCred.issuer,
+          credentialId: foundCred.credentialId,
+        },
+      };
+    }
+
+    const foundExp = EXPERIENCES.find((e) => e.id === certId);
+    if (foundExp) {
+      return {
+        project: null,
+        pdf: {
+          id: `cred-${foundExp.id}`,
+          title: foundExp.certificateTitle,
+          url: foundExp.certificateUrl,
+          subtitle: `${foundExp.organization} · ${foundExp.period}`,
+          credentialId: foundExp.credentialId,
+        },
+      };
+    }
+  }
+
+  return { project: null, pdf: null };
+}
+
 export default function App() {
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-  const [selectedPdf, setSelectedPdf] = useState<PdfDocumentPreview | null>(null);
+  const [modalState, setModalState] = useState<ActiveModalState>(() =>
+    typeof window !== 'undefined'
+      ? resolveDeepLinkFromSearch(window.location.search)
+      : { project: null, pdf: null }
+  );
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [globalToast, setGlobalToast] = useState<string | null>(null);
 
+  const selectedProject = modalState.project;
+  const selectedPdf = modalState.pdf;
+
+  const isModalOpenRef = useRef(Boolean(selectedProject || selectedPdf));
+  isModalOpenRef.current = Boolean(selectedProject || selectedPdf);
+
   const toastTimerRef = useRef<number | null>(null);
+
+  const openProject = useCallback((project: ProjectItem) => {
+    const nextUrl = `/?project=${encodeURIComponent(project.id)}`;
+    if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+      if (isModalOpenRef.current) {
+        window.history.replaceState({ modal: 'project', id: project.id }, '', nextUrl);
+      } else {
+        window.history.pushState({ modal: 'project', id: project.id }, '', nextUrl);
+      }
+    }
+    setModalState({ project, pdf: null });
+  }, []);
+
+  const openPdf = useCallback((doc: PdfDocumentPreview) => {
+    if (doc.id) {
+      const nextUrl = `/?cert=${encodeURIComponent(doc.id)}`;
+      if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+        if (isModalOpenRef.current) {
+          window.history.replaceState({ modal: 'cert', id: doc.id }, '', nextUrl);
+        } else {
+          window.history.pushState({ modal: 'cert', id: doc.id }, '', nextUrl);
+        }
+      }
+    }
+    setModalState({ project: null, pdf: doc });
+  }, []);
+
+  const closeModals = useCallback(() => {
+    setModalState({ project: null, pdf: null });
+    if (window.location.search) {
+      window.history.replaceState(null, '', '/');
+    }
+  }, []);
 
   const showGlobalToast = useCallback((message: string) => {
     if (toastTimerRef.current) {
@@ -30,6 +123,15 @@ export default function App() {
     toastTimerRef.current = window.setTimeout(() => {
       setGlobalToast(null);
     }, 3200);
+  }, []);
+
+  // Sync browser Back / Forward navigation with modal state
+  useEffect(() => {
+    const handlePopState = () => {
+      setModalState(resolveDeepLinkFromSearch(window.location.search));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   // Global Ctrl+K / Cmd+K shortcut for Command Palette
@@ -53,14 +155,21 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-white text-[#222222]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-md focus:bg-[#111111] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+      >
+        Skip to main content
+      </a>
+
       <Navbar />
 
-      <main>
+      <main id="main-content" tabIndex={-1} className="focus:outline-none">
         <HeroSplit />
-        <ProjectsSection onSelectProject={setSelectedProject} />
+        <ProjectsSection onSelectProject={openProject} />
         <AboutSkillsSection />
-        <ExperienceTimeline onOpenPdf={setSelectedPdf} />
-        <AchievementsSection onOpenPdf={setSelectedPdf} />
+        <ExperienceTimeline onOpenPdf={openPdf} />
+        <AchievementsSection onOpenPdf={openPdf} />
         <ContactSection />
       </main>
 
@@ -68,25 +177,19 @@ export default function App() {
 
       <ProjectModal
         project={selectedProject}
-        onClose={() => setSelectedProject(null)}
+        onClose={closeModals}
       />
 
       <PdfPreviewModal
         document={selectedPdf}
-        onClose={() => setSelectedPdf(null)}
+        onClose={closeModals}
       />
 
       <CommandPalette
         open={commandPaletteOpen}
         onClose={() => setCommandPaletteOpen(false)}
-        onSelectProject={(proj) => {
-          setSelectedPdf(null);
-          setSelectedProject(proj);
-        }}
-        onOpenPdf={(doc) => {
-          setSelectedProject(null);
-          setSelectedPdf(doc);
-        }}
+        onSelectProject={openProject}
+        onOpenPdf={openPdf}
         onNotify={showGlobalToast}
       />
 
@@ -107,6 +210,9 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <Analytics />
+      <SpeedInsights />
       </div>
     </MotionConfig>
   );

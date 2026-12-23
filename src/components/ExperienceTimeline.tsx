@@ -106,6 +106,7 @@ export function ExperienceTimeline({ onOpenPdf }: ExperienceTimelineProps) {
                     type="button"
                     onClick={() =>
                       onOpenPdf({
+                        id: `cred-${item.id}`,
                         title: item.certificateTitle,
                         url: item.certificateUrl,
                         subtitle: `${item.organization} · ${item.period}`,

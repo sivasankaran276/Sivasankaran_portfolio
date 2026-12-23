@@ -99,6 +99,7 @@ export function AchievementsSection({ onOpenPdf }: AchievementsSectionProps) {
               const handleOpen = () => {
                 if (!cred.certificateUrl) return;
                 onOpenPdf({
+                  id: cred.id,
                   title: cred.title,
                   url: cred.certificateUrl,
                   subtitle: cred.issuer,

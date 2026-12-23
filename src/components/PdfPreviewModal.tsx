@@ -1,8 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ExternalLink, FileText, Image as ImageIcon, X } from 'lucide-react';
+import { Check, ExternalLink, FileText, Image as ImageIcon, Link2, X } from 'lucide-react';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
 export interface PdfDocumentPreview {
+  id?: string;
   title: string;
   url: string;
   subtitle?: string;
@@ -20,19 +22,52 @@ function isImageUrl(url: string): boolean {
 }
 
 export function PdfPreviewModal({ document: pdfDoc, onClose }: PdfPreviewModalProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  useModalAccessibility({
+    isOpen: Boolean(pdfDoc),
+    onClose,
+    containerRef: dialogRef,
+  });
+
   useEffect(() => {
-    if (!pdfDoc) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    const originalOverflow = window.document.body.style.overflow;
-    window.document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
+    setCopied(false);
+    if (copyTimerRef.current) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
     return () => {
-      window.document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
     };
-  }, [pdfDoc, onClose]);
+  }, [pdfDoc?.id, pdfDoc?.url]);
+
+  const handleCopyLink = async () => {
+    if (!pdfDoc?.id) return;
+    const shareUrl = `${window.location.origin}/?cert=${encodeURIComponent(pdfDoc.id)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const textarea = window.document.createElement('textarea');
+      textarea.value = shareUrl;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      window.document.body.appendChild(textarea);
+      textarea.select();
+      window.document.execCommand('copy');
+      window.document.body.removeChild(textarea);
+    }
+    setCopied(true);
+    if (copyTimerRef.current) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopied(false);
+    }, 1500);
+  };
 
   const isImage = pdfDoc ? isImageUrl(pdfDoc.url) : false;
 
@@ -45,18 +80,20 @@ export function PdfPreviewModal({ document: pdfDoc, onClose }: PdfPreviewModalPr
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="pdf-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm sm:p-6"
         >
           <motion.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pdf-modal-title"
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ type: 'spring', stiffness: 420, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-2xl"
+            className="flex h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-2xl focus:outline-none"
           >
             {/* Modal Header */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] bg-[#FAFAFA] px-5 py-4">
@@ -101,6 +138,23 @@ export function PdfPreviewModal({ document: pdfDoc, onClose }: PdfPreviewModalPr
                   <ExternalLink className="h-3.5 w-3.5" />
                   <span>{isImage ? 'Open Full Size' : 'Open in New Tab'}</span>
                 </motion.a>
+                {pdfDoc.id && (
+                  <motion.button
+                    type="button"
+                    onClick={handleCopyLink}
+                    aria-label="Copy direct link"
+                    title={copied ? 'Link copied' : 'Copy direct link'}
+                    whileTap={{ scale: 0.95 }}
+                    transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                    className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border bg-white transition-colors ${
+                      copied
+                        ? 'border-[#0F766E] text-[#0F766E]'
+                        : 'border-[#E5E7EB] text-[#4B5563] hover:border-[#111111] hover:text-[#111111]'
+                    }`}
+                  >
+                    {copied ? <Check className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
+                  </motion.button>
+                )}
                 <motion.button
                   type="button"
                   onClick={onClose}

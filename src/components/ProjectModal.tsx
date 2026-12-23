@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Cpu, FileSpreadsheet, Layers, Terminal, X } from 'lucide-react';
+import { Check, CheckCircle2, Cpu, FileSpreadsheet, Layers, Link2, Terminal, X } from 'lucide-react';
 import type { ProjectItem } from '../data/portfolio';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { IntelliPumpSimulator } from './IntelliPumpSimulator';
 import { NitiVahanSimulator } from './NitiVahanSimulator';
 
@@ -11,19 +12,52 @@ interface ProjectModalProps {
 }
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  useModalAccessibility({
+    isOpen: Boolean(project),
+    onClose,
+    containerRef: dialogRef,
+  });
+
   useEffect(() => {
-    if (!project) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
+    setCopied(false);
+    if (copyTimerRef.current) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
     return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
     };
-  }, [project, onClose]);
+  }, [project?.id]);
+
+  const handleCopyLink = async () => {
+    if (!project) return;
+    const shareUrl = `${window.location.origin}/?project=${encodeURIComponent(project.id)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = shareUrl;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+    setCopied(true);
+    if (copyTimerRef.current) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopied(false);
+    }, 1500);
+  };
 
   return (
     <AnimatePresence>
@@ -34,18 +68,20 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="project-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm sm:p-6"
         >
           <motion.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-modal-title"
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ type: 'spring', stiffness: 420, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-2xl"
+            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-2xl focus:outline-none"
           >
             {/* Header */}
             <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E5E7EB] bg-[#FAFAFA] px-5 py-4 sm:px-6 sm:py-5">
@@ -75,16 +111,33 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 </h3>
               </div>
 
-              <motion.button
-                type="button"
-                onClick={onClose}
-                aria-label="Close case study"
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#4B5563] transition-colors hover:border-[#111111] hover:text-[#111111]"
-              >
-                <X className="h-4 w-4" />
-              </motion.button>
+              <div className="flex shrink-0 items-center gap-2">
+                <motion.button
+                  type="button"
+                  onClick={handleCopyLink}
+                  aria-label="Copy direct link"
+                  title={copied ? 'Link copied' : 'Copy direct link'}
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                  className={`inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border bg-white transition-colors ${
+                    copied
+                      ? 'border-[#0F766E] text-[#0F766E]'
+                      : 'border-[#E5E7EB] text-[#4B5563] hover:border-[#111111] hover:text-[#111111]'
+                  }`}
+                >
+                  {copied ? <Check className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
+                </motion.button>
+                <motion.button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close case study"
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                  className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#4B5563] transition-colors hover:border-[#111111] hover:text-[#111111]"
+                >
+                  <X className="h-4 w-4" />
+                </motion.button>
+              </div>
             </div>
 
             {/* Scrollable Modal Content */}

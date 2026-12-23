@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { CREDENTIALS, EXPERIENCES, PROJECTS, SITE_META, type ProjectItem } from '../data/portfolio';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import type { PdfDocumentPreview } from './PdfPreviewModal';
 
 type CommandGroup = 'Sections' | 'Projects' | 'Certificates' | 'Quick Actions';
@@ -72,8 +73,16 @@ export function CommandPalette({
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
+
+  useModalAccessibility({
+    isOpen: open,
+    onClose,
+    containerRef: dialogRef,
+    initialFocusRef: inputRef,
+  });
 
   const allCommands = useMemo<CommandEntry[]>(() => {
     const jumpToSection = (id: string) => {
@@ -178,6 +187,7 @@ export function CommandPalette({
         keywords: 'drdo diat antenna rf cst studio pune certificate',
         doc: drdo
           ? {
+              id: `cred-${drdo.id}`,
               title: drdo.certificateTitle,
               url: drdo.certificateUrl,
               subtitle: `${drdo.organization} · ${drdo.period}`,
@@ -192,6 +202,7 @@ export function CommandPalette({
         keywords: 'nitttr chennai uav drone avionics electronics certificate',
         doc: nitttr
           ? {
+              id: `cred-${nitttr.id}`,
               title: nitttr.certificateTitle,
               url: nitttr.certificateUrl,
               subtitle: `${nitttr.organization} · ${nitttr.period}`,
@@ -206,6 +217,7 @@ export function CommandPalette({
         keywords: 'eaton power quality ups industrial internship certificate',
         doc: eaton
           ? {
+              id: `cred-${eaton.id}`,
               title: eaton.certificateTitle,
               url: eaton.certificateUrl,
               subtitle: `${eaton.organization} · ${eaton.period}`,
@@ -220,6 +232,7 @@ export function CommandPalette({
         keywords: 'cses cornerstone relay logic pcb schematic certificate',
         doc: cses
           ? {
+              id: `cred-${cses.id}`,
               title: cses.certificateTitle,
               url: cses.certificateUrl,
               subtitle: `${cses.organization} · ${cses.period}`,
@@ -234,6 +247,7 @@ export function CommandPalette({
         keywords: 'iisc bengaluru bangalore cense perovskite solar workshop certificate',
         doc: iisc?.certificateUrl
           ? {
+              id: iisc.id,
               title: iisc.title,
               url: iisc.certificateUrl,
               subtitle: iisc.issuer,
@@ -248,6 +262,7 @@ export function CommandPalette({
         keywords: 'vit vellore esp32 iot sense workshop certificate',
         doc: vit?.certificateUrl
           ? {
+              id: vit.id,
               title: vit.title,
               url: vit.certificateUrl,
               subtitle: vit.issuer,
@@ -262,6 +277,7 @@ export function CommandPalette({
         keywords: 'tekcluster 24 first place award paper presentation aiml certificate',
         doc: tekcluster?.certificateUrl
           ? {
+              id: tekcluster.id,
               title: tekcluster.title,
               url: tekcluster.certificateUrl,
               subtitle: tekcluster.issuer,
@@ -365,20 +381,11 @@ export function CommandPalette({
     })).filter((section) => section.items.length > 0);
   }, [filteredCommands]);
 
-  // Reset search & focus input when opened
+  // Reset search when opened
   useEffect(() => {
     if (!open) return;
     setQuery('');
     setActiveIndex(0);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const focusTimer = window.setTimeout(() => {
-      inputRef.current?.focus();
-    }, 20);
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.clearTimeout(focusTimer);
-    };
   }, [open]);
 
   // Clamp active index when filtering changes
@@ -397,12 +404,6 @@ export function CommandPalette({
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        onClose();
-        return;
-      }
       if (filteredCommands.length === 0) return;
 
       if (e.key === 'ArrowDown') {
@@ -419,7 +420,7 @@ export function CommandPalette({
 
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [open, filteredCommands, activeIndex, onClose]);
+  }, [open, filteredCommands, activeIndex]);
 
   return (
     <AnimatePresence>
@@ -430,18 +431,20 @@ export function CommandPalette({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
           onClick={onClose}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Engineer's Command Palette"
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-4 pt-[10vh] pb-6 backdrop-blur-sm sm:pt-[12vh]"
         >
           <motion.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="command-palette-title"
+            tabIndex={-1}
             initial={{ opacity: 0, y: -12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[74vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-2xl"
+            className="flex max-h-[74vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-2xl focus:outline-none"
           >
             {/* Search Input Header */}
             <div className="flex items-center gap-3 border-b border-[#E5E7EB] bg-[#FAFAFA] px-4 py-3.5">
@@ -569,7 +572,9 @@ export function CommandPalette({
                   Open
                 </span>
               </div>
-              <span className="text-[#9CA3AF]">SG · Command Palette</span>
+              <span id="command-palette-title" className="text-[#9CA3AF]">
+                SG · Command Palette
+              </span>
             </div>
           </motion.div>
         </motion.div>
